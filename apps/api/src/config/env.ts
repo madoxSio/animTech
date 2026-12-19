@@ -14,6 +14,10 @@ const EnvSchema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET doit faire au moins 32 caractères'),
   SESSION_TTL_SECONDS: z.coerce.number().int().positive().default(28_800),
   COOKIE_SECURE: booleanString,
+  SEED_ON_START: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
