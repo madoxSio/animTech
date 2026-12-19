@@ -35,6 +35,14 @@ jobs:
       - run: docker compose up --build -d --wait
       - name: L'API répond via nginx
         run: curl --fail --retry 5 --retry-delay 2 http://localhost:8080/api/health
+      - name: Les comptes de test se connectent
+        run: |
+          for account in "direction@animtech.test:Direction123!" "lea@animtech.test:Animateur123!"; do
+            email="${account%%:*}"; password="${account#*:}"
+            curl --fail -s -c cookies.txt -H 'content-type: application/json' \
+              -d "{\"email\":\"$email\",\"password\":\"$password\"}" http://localhost:8080/api/auth/login
+            curl --fail -s -b cookies.txt http://localhost:8080/api/activities > /dev/null
+          done
       - name: Logs en cas d'échec
         if: failure()
         run: docker compose logs
