@@ -31,18 +31,22 @@ Vérifier l'API directement : `curl http://localhost:8080/api/health`.
 
 ### Variables d'environnement (`.env`)
 
-| Variable            | Rôle                                                                                                | Valeur locale                                          |
-| ------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `POSTGRES_USER`     | Utilisateur PostgreSQL créé au premier lancement                                                    | `animtech`                                             |
-| `POSTGRES_PASSWORD` | Mot de passe de cet utilisateur                                                                     | `animtech`                                             |
-| `POSTGRES_DB`       | Nom de la base                                                                                      | `animtech`                                             |
-| `POSTGRES_PORT`     | Port de PostgreSQL exposé sur la machine                                                            | `5432`                                                 |
-| `REDIS_PORT`        | Port de Redis exposé sur la machine                                                                 | `6379`                                                 |
-| `DATABASE_URL`      | Connexion PostgreSQL quand l'API tourne hors Docker (dans Docker, `docker-compose.yml` la remplace) | `postgres://animtech:animtech@localhost:5432/animtech` |
-| `REDIS_URL`         | Connexion Redis hors Docker (idem)                                                                  | `redis://localhost:6379`                               |
-| `API_PORT`          | Port d'écoute de l'API                                                                              | `3000`                                                 |
-| `LOG_LEVEL`         | Niveau de logs de l'API                                                                             | `info`                                                 |
-| `WEB_PORT`          | Port du site sur la machine                                                                         | `8080`                                                 |
+| Variable              | Rôle                                                                                                | Valeur locale                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `POSTGRES_USER`       | Utilisateur PostgreSQL créé au premier lancement                                                    | `animtech`                                             |
+| `POSTGRES_PASSWORD`   | Mot de passe de cet utilisateur                                                                     | `animtech`                                             |
+| `POSTGRES_DB`         | Nom de la base                                                                                      | `animtech`                                             |
+| `POSTGRES_PORT`       | Port de PostgreSQL exposé sur la machine                                                            | `5432`                                                 |
+| `REDIS_PORT`          | Port de Redis exposé sur la machine                                                                 | `6379`                                                 |
+| `DATABASE_URL`        | Connexion PostgreSQL quand l'API tourne hors Docker (dans Docker, `docker-compose.yml` la remplace) | `postgres://animtech:animtech@localhost:5432/animtech` |
+| `REDIS_URL`           | Connexion Redis hors Docker (idem)                                                                  | `redis://localhost:6379`                               |
+| `API_PORT`            | Port d'écoute de l'API                                                                              | `3000`                                                 |
+| `LOG_LEVEL`           | Niveau de logs de l'API                                                                             | `info`                                                 |
+| `JWT_SECRET`          | Clé de signature des sessions, 32 caractères minimum, à changer en production                       | `local-dev-secret-change-me-in-production-0123456789`  |
+| `SESSION_TTL_SECONDS` | Durée de validité d'une session                                                                     | `28800` (8 h)                                          |
+| `COOKIE_SECURE`       | Cookie de session envoyé seulement en HTTPS (`true` en production)                                  | `false`                                                |
+| `SEED_ON_START`       | Charge les fixtures au démarrage si la base est vide                                                | `true`                                                 |
+| `WEB_PORT`            | Port du site sur la machine                                                                         | `8080`                                                 |
 
 ## Développer sans reconstruire les images
 
@@ -67,7 +71,24 @@ npm run typecheck               # vérification TypeScript
 
 ## Fixtures et comptes de test
 
-À venir (étape 2).
+Les fixtures (4 comptes, 16 jeunes fictifs, 5 activités) sont **chargées automatiquement** au premier démarrage, quand la base est vide (`SEED_ON_START=true`).
+
+Pour remettre la base à zéro avec les fixtures :
+
+```bash
+docker compose exec api node dist/seed.js
+```
+
+Hors Docker : `npm run seed -w @animtech/api`.
+
+| Rôle              | Email                     | Mot de passe    |
+| ----------------- | ------------------------- | --------------- |
+| admin (direction) | `direction@animtech.test` | `Direction123!` |
+| user (animateur)  | `lea@animtech.test`       | `Animateur123!` |
+| user (animateur)  | `karim@animtech.test`     | `Animateur123!` |
+| user (animateur)  | `ines@animtech.test`      | `Animateur123!` |
+
+Toutes les données sont fictives : aucun prénom, date de naissance ou donnée de santé réelle.
 
 ## Site déployé
 

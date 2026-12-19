@@ -65,3 +65,4 @@ Pour comprendre les couches pas à pas : [La clean architecture, de A à Z](clea
 ## Journal des étapes
 
 1. [Socle : monorepo, API, front, Docker, CI](etapes/01-socle.md)
+2. [Domaine, persistance, authentification, fixtures](etapes/02-domaine-auth.md)
