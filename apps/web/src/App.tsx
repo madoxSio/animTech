@@ -1,32 +1,28 @@
-import type { HealthReport } from '@animtech/shared';
-import { useEffect, useState } from 'react';
+import { ActivitiesPage } from './features/activities/ActivitiesPage';
+import { LoginPage } from './features/auth/LoginPage';
+import { useAuth } from './features/auth/auth-context';
 
 export function App() {
-  const [health, setHealth] = useState<HealthReport | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { user, loading, logout } = useAuth();
 
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json() as Promise<HealthReport>)
-      .then(setHealth)
-      .catch((e: unknown) => setError(String(e)));
-  }, []);
+  if (loading) return <p className="center">Chargement…</p>;
+  if (!user) return <LoginPage />;
 
   return (
-    <main style={{ fontFamily: 'system-ui', padding: 24 }}>
-      <h1>animTech</h1>
-      {error && <p>API injoignable : {error}</p>}
-      {!health && !error && <p>Vérification…</p>}
-      {health && (
-        <ul>
-          <li>Statut : {health.status}</li>
-          {Object.entries(health.dependencies).map(([name, status]) => (
-            <li key={name}>
-              {name} : {status}
-            </li>
-          ))}
-        </ul>
-      )}
-    </main>
+    <div className="layout">
+      <header className="row">
+        <strong>animTech</strong>
+        <span className="muted">
+          {user.displayName} · {user.role}
+        </span>
+        <button className="link" onClick={() => void logout()}>
+          Déconnexion
+        </button>
+      </header>
+      <main>
+        <h2>Activités</h2>
+        <ActivitiesPage />
+      </main>
+    </div>
   );
 }
