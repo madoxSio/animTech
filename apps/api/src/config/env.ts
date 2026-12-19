@@ -1,11 +1,19 @@
 import { z } from 'zod';
 
+const booleanString = z
+  .enum(['true', 'false'])
+  .default('false')
+  .transform((v) => v === 'true');
+
 const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   API_PORT: z.coerce.number().int().positive().default(3000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET doit faire au moins 32 caractères'),
+  SESSION_TTL_SECONDS: z.coerce.number().int().positive().default(28_800),
+  COOKIE_SECURE: booleanString,
 });
 
 export type Env = z.infer<typeof EnvSchema>;
