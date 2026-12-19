@@ -58,6 +58,7 @@ npm run typecheck               # vérification TypeScript
 ## Documentation
 
 - [Architecture](docs/architecture.md)
+- [La clean architecture, de A à Z](docs/clean-architecture.md)
 - [Journal des étapes](docs/architecture.md#journal-des-étapes)
 
 ## Qualité
