@@ -9,6 +9,7 @@ const lea: User = { id: 'u1', email: 'lea@animtech.test', displayName: 'Léa', r
 
 const users: UserRepository = {
   findById: async () => null,
+  findByIds: async () => [],
   findCredentialsByEmail: async (email) =>
     email === lea.email ? { user: lea, passwordHash: 'hash:secret' } : null,
 };
