@@ -3,6 +3,15 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const OUTER_LAYERS = {
+  group: ['**/infrastructure/**', '**/interface/**'],
+  message: 'Le cœur ne dépend pas des couches externes.',
+};
+const TECH_LIBS = {
+  group: ['pg', 'ioredis', 'fastify', '@fastify/*', 'socket.io', 'jose'],
+  message: 'Passe par un port (interface).',
+};
+
 export default tseslint.config(
   { ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**'] },
   js.configs.recommended,
@@ -24,17 +33,21 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ['apps/api/src/application/**/*.ts', 'apps/api/src/domain/**/*.ts'],
+    files: ['apps/api/src/application/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [OUTER_LAYERS, TECH_LIBS] }],
+    },
+  },
+  {
+    files: ['apps/api/src/domain/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
-            {
-              group: ['**/infrastructure/**', '**/interface/**'],
-              message: 'Le cœur ne dépend pas des couches externes.',
-            },
-            { group: ['pg', 'ioredis', 'fastify', 'socket.io'], message: 'Passe par un port (interface).' },
+            OUTER_LAYERS,
+            TECH_LIBS,
+            { group: ['**/application/**'], message: 'Le domaine ne dépend de rien.' },
           ],
         },
       ],

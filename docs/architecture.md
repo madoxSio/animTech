@@ -60,8 +60,11 @@ main.ts connaît tout le monde
 
 Redis pub/sub permet de lancer plusieurs instances de l'API : un événement publié sur une instance atteint les clients connectés aux autres.
 
+Chaque fichier expliqué : [arborescence commentée](arborescence.md).
+
 Pour comprendre les couches pas à pas : [La clean architecture, de A à Z](clean-architecture.md).
 
 ## Journal des étapes
 
 1. [Socle : monorepo, API, front, Docker, CI](etapes/01-socle.md)
+2. [Domaine, persistance, authentification, fixtures](etapes/02-domaine-auth.md)
