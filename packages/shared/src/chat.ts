@@ -1,3 +1,5 @@
+import type { ActivityRoster, EnrollmentChange, EnrollmentPayload } from './enrollment.js';
+
 export interface ChatMessage {
   id: string;
   roomId: string;
@@ -15,6 +17,7 @@ export interface RoomSnapshot {
   roomId: string;
   history: ChatMessage[];
   members: RoomMember[];
+  roster: ActivityRoster;
 }
 
 export type Ack<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -26,9 +29,12 @@ export interface ClientToServerEvents {
     payload: { roomId: string; content: string },
     ack: (res: Ack<ChatMessage>) => void,
   ) => void;
+  'enrollment:add': (payload: EnrollmentPayload, ack: (res: Ack<EnrollmentChange>) => void) => void;
+  'enrollment:remove': (payload: EnrollmentPayload, ack: (res: Ack<EnrollmentChange>) => void) => void;
 }
 
 export interface ServerToClientEvents {
   'room:message': (message: ChatMessage) => void;
   'room:presence': (payload: { roomId: string; members: RoomMember[] }) => void;
+  'enrollment:changed': (payload: EnrollmentChange) => void;
 }

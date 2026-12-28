@@ -3,3 +3,4 @@ export * from './api-error.js';
 export * from './auth.js';
 export * from './health.js';
 export * from './chat.js';
+export * from './enrollment.js';
