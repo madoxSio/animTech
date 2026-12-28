@@ -1,11 +1,16 @@
 'use client';
 
-import type { ChildOption } from '@animtech/shared';
+import type { ChildOption, RoomMember } from '@animtech/shared';
+import Link from 'next/link';
+import { useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { useUser } from '@/features/auth/context/user-context';
 import { EnrollmentPanel } from '@/features/enrollment/components/EnrollmentPanel';
 import { useEnrollment } from '@/features/enrollment/hooks/use-enrollment';
-import { errorMessage } from '@/lib/realtime/errors';
+import { BannedList } from '@/features/moderation/components/BannedList';
+import { KickButton } from '@/features/moderation/components/KickButton';
+import { useModeration } from '@/features/moderation/hooks/use-moderation';
+import { SocketError, errorMessage } from '@/lib/realtime/errors';
 import { useRoom } from '../hooks/use-room';
 import { MemberList } from './MemberList';
 import { MessageForm } from './MessageForm';
@@ -14,13 +19,51 @@ import { MessageList } from './MessageList';
 export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOptions: ChildOption[] }) {
   const user = useUser();
   const enrollment = useEnrollment(roomId);
-  const { sync } = enrollment;
-  const { messages, members, error, send } = useRoom(roomId, (snapshot) => sync(snapshot.roster));
+  const moderation = useModeration(roomId);
+  const { sync: syncRoster } = enrollment;
+  const { sync: syncBanned } = moderation;
+  const { messages, members, error, kicked, send } = useRoom(roomId, (snapshot) => {
+    syncRoster(snapshot.roster);
+    syncBanned(snapshot.banned);
+  });
+  const [moderationError, setModerationError] = useState<string | null>(null);
+
+  if (kicked || error === 'ROOM_BANNED') {
+    return (
+      <div className="stack">
+        <Alert>
+          {kicked
+            ? `${kicked.by.displayName} t'a exclu(e) de ce salon${kicked.reason ? ` : ${kicked.reason}` : '.'}`
+            : errorMessage('ROOM_BANNED')}
+        </Alert>
+        <Link href="/activities" className="link">
+          Revenir aux activités
+        </Link>
+      </div>
+    );
+  }
+
+  const isDirection = user.role === 'direction';
+  const moderate = (action: () => Promise<void>) =>
+    action()
+      .then(() => setModerationError(null))
+      .catch((err: unknown) =>
+        setModerationError(errorMessage(err instanceof SocketError ? err.code : 'TIMEOUT')),
+      );
+
+  const kickAction = (member: RoomMember) =>
+    isDirection && member.id !== user.id ? (
+      <KickButton member={member} onKick={(reason) => moderate(() => moderation.kick(member.id, reason))} />
+    ) : null;
 
   return (
     <div className="stack">
       {error && <Alert>{errorMessage(error)}</Alert>}
-      <MemberList members={members} />
+      <MemberList members={members} action={kickAction} />
+      {moderationError && <Alert>{moderationError}</Alert>}
+      {isDirection && (
+        <BannedList banned={moderation.banned} onUnban={(id) => void moderate(() => moderation.unban(id))} />
+      )}
       <EnrollmentPanel enrollment={enrollment} childOptions={childOptions} />
       <MessageList messages={messages} currentUserId={user.id} />
       <MessageForm onSend={send} />

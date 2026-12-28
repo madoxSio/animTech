@@ -1,6 +1,6 @@
 'use client';
 
-import type { ChatMessage, RoomMember, RoomSnapshot } from '@animtech/shared';
+import type { ChatMessage, RoomKicked, RoomMember, RoomSnapshot } from '@animtech/shared';
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { ACK_TIMEOUT_MS, settle } from '@/lib/realtime/emit';
 import { getSocket } from '@/lib/realtime/socket';
@@ -15,6 +15,7 @@ export function useRoom(roomId: string, onJoined?: (snapshot: RoomSnapshot) => v
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [members, setMembers] = useState<RoomMember[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [kicked, setKicked] = useState<RoomKicked | null>(null);
 
   const joined = useEffectEvent((snapshot: RoomSnapshot) => onJoined?.(snapshot));
 
@@ -36,8 +37,15 @@ export function useRoom(roomId: string, onJoined?: (snapshot: RoomSnapshot) => v
       if (payload.roomId === roomId) setMembers(payload.members);
     };
 
+    const onKicked = (payload: RoomKicked) => {
+      if (payload.roomId !== roomId) return;
+      setKicked(payload);
+      setMembers([]);
+    };
+
     socket.on('room:message', onMessage);
     socket.on('room:presence', onPresence);
+    socket.on('room:kicked', onKicked);
     socket.on('connect', join);
     if (socket.connected) join();
     else socket.connect();
@@ -46,6 +54,7 @@ export function useRoom(roomId: string, onJoined?: (snapshot: RoomSnapshot) => v
       socket.emit('room:leave', { roomId });
       socket.off('room:message', onMessage);
       socket.off('room:presence', onPresence);
+      socket.off('room:kicked', onKicked);
       socket.off('connect', join);
     };
   }, [roomId]);
@@ -62,5 +71,5 @@ export function useRoom(roomId: string, onJoined?: (snapshot: RoomSnapshot) => v
     [roomId],
   );
 
-  return { messages, members, error, send };
+  return { messages, members, error, kicked, send };
 }
