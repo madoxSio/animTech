@@ -18,7 +18,8 @@ for (const [name, account] of Object.entries(ACCOUNTS)) {
   test(`le compte de test ${name} se connecte puis se déconnecte`, async ({ page }) => {
     await login(page, account);
     await expect(page.getByRole('heading', { name: 'Activités' })).toBeVisible();
-    await page.getByRole('button', { name: 'Déconnexion' }).click();
+    await page.getByRole('button', { name: 'Mon compte' }).click();
+    await page.getByRole('menuitem', { name: 'Déconnexion' }).click();
     await expect(page).toHaveURL(/\/login$/);
   });
 }
