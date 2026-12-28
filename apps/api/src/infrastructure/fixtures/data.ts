@@ -6,7 +6,7 @@ export const TEST_PASSWORDS = {
 } as const satisfies Record<Role, string>;
 
 export const users: { email: string; displayName: string; role: Role }[] = [
-  { email: 'direction@animtech.test', displayName: 'Samia (direction)', role: 'direction' },
+  { email: 'direction@animtech.test', displayName: 'Samia', role: 'direction' },
   { email: 'lea@animtech.test', displayName: 'Léa', role: 'animateur' },
   { email: 'karim@animtech.test', displayName: 'Karim', role: 'animateur' },
   { email: 'ines@animtech.test', displayName: 'Inès', role: 'animateur' },
@@ -95,5 +95,18 @@ export const activities = () => [
     staffCount: 2,
     status: 'closed' as const,
     enrolled: ['Noah', 'Lina'],
+  },
+];
+
+export const news = () => [
+  {
+    title: 'Planning de la semaine',
+    body: 'Le planning des activités est en ligne. Pensez à inscrire vos groupes avant jeudi.',
+    publishedAt: new Date(Date.now() - 2 * DAY),
+  },
+  {
+    title: 'Réunion d’équipe vendredi 17h',
+    body: 'Bilan de la semaine et préparation de la sortie accrobranche. Salle du conseil.',
+    publishedAt: new Date(Date.now() - DAY),
   },
 ];
