@@ -18,6 +18,19 @@ export interface RoomSnapshot {
   history: ChatMessage[];
   members: RoomMember[];
   roster: ActivityRoster;
+  banned: RoomMember[];
+}
+
+export interface KickPayload {
+  roomId: string;
+  userId: string;
+  reason?: string;
+}
+
+export interface RoomKicked {
+  roomId: string;
+  by: RoomMember;
+  reason: string | null;
 }
 
 export type Ack<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -31,10 +44,16 @@ export interface ClientToServerEvents {
   ) => void;
   'enrollment:add': (payload: EnrollmentPayload, ack: (res: Ack<EnrollmentChange>) => void) => void;
   'enrollment:remove': (payload: EnrollmentPayload, ack: (res: Ack<EnrollmentChange>) => void) => void;
+  'moderation:kick': (payload: KickPayload, ack: (res: Ack<{ banned: RoomMember[] }>) => void) => void;
+  'moderation:unban': (
+    payload: { roomId: string; userId: string },
+    ack: (res: Ack<{ banned: RoomMember[] }>) => void,
+  ) => void;
 }
 
 export interface ServerToClientEvents {
   'room:message': (message: ChatMessage) => void;
   'room:presence': (payload: { roomId: string; members: RoomMember[] }) => void;
   'enrollment:changed': (payload: EnrollmentChange) => void;
+  'room:kicked': (payload: RoomKicked) => void;
 }
