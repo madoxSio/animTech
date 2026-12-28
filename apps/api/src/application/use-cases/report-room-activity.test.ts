@@ -24,6 +24,7 @@ function setup() {
   });
   const followers: FollowerRepository = {
     follow: async () => {},
+    unfollow: async () => {},
     followers: async () => ['k', 'lea', 'ines'],
   };
   const presence = new InMemoryPresenceStore({ p: ['k', 'ines'] });

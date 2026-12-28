@@ -252,3 +252,16 @@ textarea {
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
+.members li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kick-form {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.kick-form input {
+  flex: 1;
+  min-width: 140px;
+}

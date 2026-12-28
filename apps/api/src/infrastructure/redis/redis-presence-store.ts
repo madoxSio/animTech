@@ -20,6 +20,10 @@ export class RedisPresenceStore implements PresenceStore {
     await decrement(this.redis, roomKey(roomId), userId);
   }
 
+  async removeAll(roomId: string, userId: string): Promise<void> {
+    await this.redis.hdel(roomKey(roomId), userId);
+  }
+
   async members(roomId: string): Promise<string[]> {
     return this.redis.hkeys(roomKey(roomId));
   }

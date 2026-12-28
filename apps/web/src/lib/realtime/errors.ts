@@ -13,6 +13,11 @@ const MESSAGES: Record<string, string> = {
   ALREADY_ENROLLED: 'Ce jeune est déjà inscrit.',
   NOT_ENROLLED: "Ce jeune n'est pas inscrit.",
   SCHEDULE_CONFLICT: 'Ce jeune est déjà inscrit sur une activité au même moment.',
+  ROOM_BANNED: 'Tu as été exclu(e) de ce salon par la direction.',
+  FORBIDDEN: 'Action réservée à la direction.',
+  CANNOT_KICK_SELF: 'Tu ne peux pas t’exclure toi-même.',
+  CANNOT_KICK_DIRECTION: 'On ne peut pas exclure un membre de la direction.',
+  USER_NOT_FOUND: 'Utilisateur introuvable.',
   SUPERVISION_RATIO_EXCEEDED: "Taux d'encadrement dépassé : il faut un animateur de plus.",
 };
 

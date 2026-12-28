@@ -15,7 +15,7 @@ export const PublishNewsRequestSchema = z.object({
 });
 export type PublishNewsRequest = z.infer<typeof PublishNewsRequestSchema>;
 
-export type NotificationKind = 'message' | 'enrollment' | 'news';
+export type NotificationKind = 'message' | 'enrollment' | 'news' | 'moderation';
 
 export interface NotificationItem {
   id: string;

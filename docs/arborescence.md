@@ -25,6 +25,7 @@ apps/api/
     │   │   └── supervision.ts           règle ACM : requiredStaff(âges) → nb d'animateurs nécessaires
     │   ├── chat/message.ts              createMessage() : refuse un message vide ou trop long
     │   ├── child/child.ts               type Child + ageAt(enfant, date)
+    │   ├── moderation/room-ban.ts       decideKick() : direction seulement, pas soi-même, pas la direction
     │   ├── news/news.ts                 createNews() : titre et texte obligatoires, longueurs max
     │   ├── notification/notification.ts createNotification() : non lue, texte raccourci si trop long
     │   └── user/user.ts                 type User + rôles 'animateur' | 'direction'
@@ -42,7 +43,8 @@ apps/api/
     │   │   ├── event-bus.ts             publish / subscribe des événements temps réel (AppEvent)
     │   │   ├── news-repository.ts       save, listRecent
     │   │   ├── notification-repository.ts   saveMany, listForUser, unreadCount, markAllRead
-    │   │   ├── follower-repository.ts   follow, followers (les salons « à moi »)
+    │   │   ├── follower-repository.ts   follow, unfollow, followers (les salons « à moi »)
+    │   │   ├── room-ban-repository.ts   save, remove, isBanned, bannedUserIds
     │   │   └── clock.ts, id-generator.ts   l'heure et les ids, remplaçables dans les tests
     │   └── use-cases/                   une action = une classe avec execute()
     │       ├── login.ts                 email + mot de passe → utilisateur + jeton, ou INVALID_CREDENTIALS
@@ -62,6 +64,8 @@ apps/api/
     │       ├── report-room-activity.ts  après une action dans un salon : notifie les abonnés absents, tableau de bord à rafraîchir
     │       ├── track-connection.ts      un flux SSE ouvert = utilisateur connecté
     │       ├── get-dashboard.ts         activités + présents + messages du jour + connectés
+    │       ├── kick-from-room.ts        exclure : décision du domaine, retrait de la présence et des abonnés, notification
+    │       ├── unban-from-room.ts       réintégrer (direction seulement)
     │       └── get-health.ts            état de Postgres et Redis
     │
     ├── infrastructure/                  ③ LES TECHNOS — implémentent les ports
@@ -72,6 +76,8 @@ apps/api/
     │   │   ├── migrations/002-messages.ts  SQL : table messages + index (salon, date)
     │   │   ├── migrations/003-activity-version.ts  SQL : colonne version (numéro de version des inscriptions)
     │   │   ├── migrations/004-news-notifications.ts  SQL : tables news, notifications, room_followers
+    │   │   ├── migrations/005-room-bans.ts  SQL : table room_bans, type de notification « moderation »
+    │   │   ├── pg-room-ban-repository.ts   RoomBanRepository en SQL
     │   │   ├── pg-news-repository.ts, pg-notification-repository.ts, pg-follower-repository.ts
     │   │   ├── pg-message-repository.ts MessageRepository en SQL
     │   │   ├── migrations/index.ts      liste ordonnée des migrations
@@ -110,6 +116,7 @@ apps/api/
     │   │   ├── guard.ts                 file d'attente par socket + erreur → INTERNAL_ERROR
     │   │   ├── chat.handlers.ts         room:join (avec la liste des inscrits), room:message, room:leave
     │   │   ├── enrollment.handlers.ts   enrollment:add, enrollment:remove → ack + enrollment:changed
+    │   │   ├── moderation.handlers.ts   moderation:kick (éjecte les sockets de la personne), moderation:unban
     │   │   └── presenters.ts            entité → ChatMessage / RoomMember / ActivityRoster
     │   ├── sse/
     │   │   ├── events.routes.ts         GET /api/events : ouvre le flux, envoie l'état complet, puis les événements
@@ -164,7 +171,10 @@ apps/web/
     │   │   ├── context/     NotificationsProvider : état des notifications, alimenté par le flux SSE
     │   │   └── components/  NotificationBell (cloche + liste), NotificationToast (bandeau à l'arrivée)
     │   ├── news/components/ NewsFeed (fil en direct), PublishNewsForm (direction)
-    │   └── dashboard/components/  DashboardView (tableau en direct)
+    │   ├── dashboard/components/  DashboardView (tableau en direct)
+    │   └── moderation/
+    │       ├── hooks/       use-moderation : exclure, réintégrer, liste des exclus
+    │       └── components/  KickButton (motif + confirmation), BannedList
     │
     ├── lib/                 ④ LES OUTILS TECHNIQUES : aucun JSX
     │   ├── api/             server.ts (fetch serveur avec cookie), session.ts (currentUser), client.ts (fetch navigateur)
@@ -192,7 +202,8 @@ e2e/
     ├── activities.spec.ts   rendu serveur, salon inconnu = 404
     ├── chat.spec.ts         2 navigateurs : présence, message en direct, refus, onglets, historique
     ├── enrollment.spec.ts   inscription vue en direct, conflit, encadrement, activité close, course à la dernière place
-    └── realtime.spec.ts     SSE : annonce en direct, notification sur une autre page et 2 onglets, tableau de bord, droits
+    ├── realtime.spec.ts     SSE : annonce en direct, notification sur une autre page et 2 onglets, tableau de bord, droits
+    └── moderation.spec.ts   exclusion en direct, retour refusé, réintégration, boutons invisibles pour un animateur
 ```
 
 ## Le reste, en bref
