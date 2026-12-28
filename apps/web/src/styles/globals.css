@@ -180,3 +180,75 @@ a.link {
 h2 {
   margin: 8px 0;
 }
+
+textarea {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.pre {
+  white-space: pre-wrap;
+}
+.header {
+  margin-bottom: 12px;
+}
+.nav {
+  display: flex;
+  gap: 16px;
+}
+.nav a {
+  color: var(--accent);
+}
+.bell {
+  position: relative;
+}
+.bell .count {
+  background: var(--danger);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 0.8rem;
+}
+.bell-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(320px, 90vw);
+  max-height: 60vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+}
+.bell-menu li.unread {
+  font-weight: 600;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(480px, calc(100vw - 32px));
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
+  z-index: 20;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
