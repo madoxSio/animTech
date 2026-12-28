@@ -74,6 +74,8 @@ constructor(
 
 ### Une seule origine
 
+> Depuis l'étape 3, nginx et Vite sont remplacés par Traefik et Next.js (voir [03-salon.md](03-salon.md)). Le principe d'origine unique reste le même.
+
 En dev, le proxy Vite relaie `/api` vers `localhost:3000` ; en prod, nginx relaie `/api` vers le service `api`. nginx est déjà réglé pour le temps réel :
 
 - `Upgrade` / `Connection` : nécessaires pour qu'un WebSocket passe le proxy ;

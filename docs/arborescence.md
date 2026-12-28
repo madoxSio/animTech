@@ -23,6 +23,7 @@ apps/api/
     │   ├── activity/
     │   │   ├── activity.ts              entité Activity : capacité, statut, inscriptions, enroll() et ses 5 refus
     │   │   └── supervision.ts           règle ACM : requiredStaff(âges) → nb d'animateurs nécessaires
+    │   ├── chat/message.ts              createMessage() : refuse un message vide ou trop long
     │   ├── child/child.ts               type Child + ageAt(enfant, date)
     │   └── user/user.ts                 type User + rôles 'animateur' | 'direction'
     │
@@ -33,11 +34,18 @@ apps/api/
     │   │   ├── user-repository.ts       findById, findCredentialsByEmail
     │   │   ├── password-hasher.ts       hash, verify
     │   │   ├── token-service.ts         issue, verify (jeton de session)
-    │   │   └── health-probe.ts          check() d'une dépendance
+    │   │   ├── health-probe.ts          check() d'une dépendance
+    │   │   ├── message-repository.ts    save, listRecent
+    │   │   ├── presence-store.ts        join, leave, members (qui est dans quel salon)
+    │   │   └── clock.ts, id-generator.ts   l'heure et les ids, remplaçables dans les tests
     │   └── use-cases/                   une action = une classe avec execute()
     │       ├── login.ts                 email + mot de passe → utilisateur + jeton, ou INVALID_CREDENTIALS
     │       ├── authenticate.ts          jeton → utilisateur (servira aussi pour WebSocket et SSE)
     │       ├── list-activities.ts       renvoie toutes les activités
+    │       ├── get-activity.ts          renvoie une activité (page du salon)
+    │       ├── join-room.ts             entrer dans un salon : présence + historique + membres
+    │       ├── send-message.ts          écrire : membre du salon ? message valide ? enregistre
+    │       ├── leave-room.ts            sortir d'un salon, renvoie les membres restants
     │       └── get-health.ts            état de Postgres et Redis
     │
     ├── infrastructure/                  ③ LES TECHNOS — implémentent les ports
@@ -45,6 +53,8 @@ apps/api/
     │   │   ├── pool.ts                  crée le pool de connexions pg
     │   │   ├── migrate.ts               applique les migrations au démarrage (avec verrou)
     │   │   ├── migrations/001-initial.ts   SQL : tables users, children, activities, enrollments
+    │   │   ├── migrations/002-messages.ts  SQL : table messages + index (salon, date)
+    │   │   ├── pg-message-repository.ts MessageRepository en SQL
     │   │   ├── migrations/index.ts      liste ordonnée des migrations
     │   │   ├── pg-activity-repository.ts   ActivityRepository en SQL (lignes ↔ entité Activity)
     │   │   ├── pg-child-repository.ts   ChildRepository en SQL
@@ -52,7 +62,8 @@ apps/api/
     │   │   └── postgres-health-probe.ts HealthProbe : SELECT 1
     │   ├── redis/
     │   │   ├── client.ts                crée le client ioredis (pub/sub temps réel à venir)
-    │   │   └── redis-health-probe.ts    HealthProbe : PING
+    │   │   ├── redis-health-probe.ts    HealthProbe : PING
+    │   │   └── redis-presence-store.ts  PresenceStore : un hash par salon, compte les onglets
     │   ├── security/
     │   │   ├── scrypt-password-hasher.ts   PasswordHasher avec scrypt (hash salé)
     │   │   └── jose-token-service.ts    TokenService avec JWT signé (librairie jose)
@@ -68,35 +79,61 @@ apps/api/
     │       └── routes/
     │           ├── health.routes.ts     GET /api/health
     │           ├── auth.routes.ts       POST /login, POST /logout, GET /me
-    │           └── activity.routes.ts   GET /api/activities
-    │           (à venir : interface/ws pour WebSocket, interface/sse pour SSE)
+    │           └── activity.routes.ts   GET /api/activities, GET /api/activities/:id
+    │   ├── ws/
+    │   │   ├── socket-server.ts         socket.io greffé sur Fastify, auth par cookie au handshake
+    │   │   ├── chat.handlers.ts         room:join, room:message, room:leave, disconnecting
+    │   │   └── presenters.ts            entité → ChatMessage / RoomMember
+    │   └── validation.ts                isUuid() : contrôle des données venant du réseau
+    │   (à venir : interface/sse pour SSE)
     │
     ├── config/env.ts                    lit et valide les variables d'environnement (Zod)
     ├── main.ts                          ⑤ COMPOSITION ROOT : crée les adapters, les injecte, démarre
     └── seed.ts                          script : recharge les fixtures (node dist/seed.js)
 ```
 
-## `apps/web` — le front
+## `apps/web` — le front Next.js
 
 ```
 apps/web/
-├── Dockerfile               build Vite puis nginx
-├── nginx.conf               sert le front, relaie /api vers l'API (réglé pour WS et SSE)
-├── nginx-upgrade-map.conf   transmet l'en-tête Upgrade des WebSockets
-├── index.html               page unique qui charge src/main.tsx
-├── vite.config.ts           plugin React + proxy /api vers localhost:3000 en dev
+├── Dockerfile               build Next.js en mode standalone, image Node minimale
+├── next.config.ts           standalone, paquet shared, proxy /api en dev
 ├── package.json, tsconfig.json
 └── src/
-    ├── main.tsx             point d'entrée : monte <App/> dans <AuthProvider>
-    ├── App.tsx              connecté ? liste des activités : page de connexion
-    ├── styles.css           styles globaux, thème clair/sombre
-    ├── api/http.ts          fetch vers /api, transforme les erreurs en HttpError
-    └── features/            un dossier par fonctionnalité
-        ├── auth/
-        │   ├── auth-context.tsx   contexte React : utilisateur courant, login(), logout()
-        │   └── LoginPage.tsx      formulaire de connexion
-        └── activities/
-            └── ActivitiesPage.tsx liste des activités
+    ├── proxy.ts             avant chaque page : pas de cookie de session → /login
+    ├── app/                 LES ROUTES (un dossier = une URL)
+    │   ├── layout.tsx       <html> commun + styles
+    │   ├── page.tsx         / → redirige vers /activities
+    │   ├── login/page.tsx   /login : formulaire
+    │   └── (app)/           groupe « connecté » (les parenthèses n'apparaissent pas dans l'URL)
+    │       ├── layout.tsx   serveur : lit l'utilisateur via l'API, en-tête, UserProvider
+    │       └── activities/
+    │           ├── page.tsx         /activities : liste rendue côté serveur
+    │           └── [id]/page.tsx    /activities/:id : titre côté serveur + salon côté client
+    ├── features/            LE CODE PAR FONCTIONNALITÉ
+    │   ├── auth/            LoginForm, LogoutButton, user-context (utilisateur courant)
+    │   ├── activities/      ActivityCard
+    │   └── room/            ChatRoom (affichage) + use-room.ts (logique temps réel)
+    ├── lib/                 LES OUTILS TECHNIQUES
+    │   ├── api/server.ts    fetch côté serveur, transmet le cookie à l'API
+    │   ├── api/client.ts    fetch côté navigateur vers /api
+    │   ├── api/types.ts     nom du cookie de session
+    │   └── realtime/socket.ts   socket.io unique, WebSocket uniquement (pas de long polling)
+    └── styles/globals.css
+```
+
+Règle de lecture : `app/` décide **quoi afficher à quelle URL**, `features/` contient **les briques**, `lib/` **les technos**. C'est la même séparation que l'API, version front.
+
+## `e2e` — les tests de bout en bout
+
+```
+e2e/
+├── playwright.config.ts     base http://localhost:8080, format mobile
+└── tests/
+    ├── helpers.ts           comptes de test, fixture openAs (un navigateur par compte)
+    ├── auth.spec.ts         redirection, mauvais mot de passe, les 3 comptes
+    ├── activities.spec.ts   rendu serveur, salon inconnu = 404
+    └── chat.spec.ts         2 navigateurs : présence, message en direct, refus, onglets, historique
 ```
 
 ## Le reste, en bref

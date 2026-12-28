@@ -3,12 +3,12 @@
 ## Vue d'ensemble
 
 ```
-Navigateur ──HTTP / WebSocket / SSE──► nginx (web) ──/api──► API Fastify ──► PostgreSQL
-                                          │                       └────────► Redis
-                                          └── fichiers statiques React
+Navigateur ──HTTP / WebSocket / SSE──► Traefik ──/api──► API Fastify + socket.io ──► PostgreSQL
+                                          │                                        └──► Redis
+                                          └──/────► Next.js (rendu serveur) ──API_INTERNAL_URL──► API
 ```
 
-Le navigateur ne parle qu'à **une seule origine** (nginx). Pas de CORS, et le même cookie d'authentification servira pour HTTP, WebSocket et SSE.
+Le navigateur ne parle qu'à **une seule origine** (Traefik). Pas de CORS, et le même cookie d'authentification servira pour HTTP, WebSocket et SSE.
 
 ## Monorepo
 
@@ -16,9 +16,11 @@ Le navigateur ne parle qu'à **une seule origine** (nginx). Pas de CORS, et le m
 animtech/
 ├── apps/
 │   ├── api/          API Node 22 + Fastify
-│   └── web/          front React + Vite, servi par nginx
+│   └── web/          front Next.js (App Router, rendu serveur)
 ├── packages/
 │   └── shared/       types partagés front/back (contrats HTTP, WS, SSE)
+├── e2e/              tests de bout en bout Playwright
+├── infra/traefik/    configuration du reverse proxy
 ├── docs/             architecture et journal des étapes
 ├── .github/workflows CI
 └── docker-compose.yml
@@ -68,3 +70,4 @@ Pour comprendre les couches pas à pas : [La clean architecture, de A à Z](clea
 
 1. [Socle : monorepo, API, front, Docker, CI](etapes/01-socle.md)
 2. [Domaine, persistance, authentification, fixtures](etapes/02-domaine-auth.md)
+3. [Salon WebSocket, Next.js, Traefik, tests e2e](etapes/03-salon.md)

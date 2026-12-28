@@ -25,6 +25,12 @@ export class PgUserRepository implements UserRepository {
     return rows[0] ? toUser(rows[0]) : null;
   }
 
+  async findByIds(ids: readonly string[]): Promise<User[]> {
+    if (ids.length === 0) return [];
+    const { rows } = await this.pool.query<UserRow>('SELECT * FROM users WHERE id = ANY($1::uuid[])', [ids]);
+    return rows.map(toUser);
+  }
+
   async findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
     const { rows } = await this.pool.query<UserRow>('SELECT * FROM users WHERE email = lower($1)', [email]);
     const row = rows[0];
