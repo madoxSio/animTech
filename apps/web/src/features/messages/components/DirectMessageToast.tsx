@@ -1,7 +1,9 @@
 'use client';
 
+import { MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect } from 'react';
+import { Toast } from '@/components/layout/Toast';
 import { useDirectMessages } from '../context/direct-messages-context';
 
 const TOAST_MS = 6000;
@@ -17,10 +19,18 @@ export function DirectMessageToast() {
 
   if (!latest) return null;
   return (
-    <div className="toast toast-dm" role="status" aria-label="Nouveau message privé">
-      <Link href={`/messages/${latest.from.id}`} onClick={dismissLatest}>
-        ✉️ {latest.from.displayName} : {latest.content}
+    <Toast
+      label="Nouveau message privé"
+      icon={<MessageCircle className="size-4" />}
+      className="bottom-36 md:bottom-24"
+    >
+      <Link
+        href={`/messages/${latest.from.id}`}
+        onClick={dismissLatest}
+        className="line-clamp-2 hover:underline"
+      >
+        <span className="font-medium">{latest.from.displayName}</span> : {latest.content}
       </Link>
-    </div>
+    </Toast>
   );
 }
