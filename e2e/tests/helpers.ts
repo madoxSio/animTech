@@ -1,4 +1,4 @@
-import { type Page, test as base, expect } from '@playwright/test';
+import { type Page, type WebSocketRoute, test as base, expect } from '@playwright/test';
 
 export const ACCOUNTS = {
   direction: { email: 'direction@animtech.test', password: 'Direction123!' },
@@ -67,4 +67,25 @@ export async function enroll(page: Page, firstName: string): Promise<void> {
 export async function unenroll(page: Page, firstName: string): Promise<void> {
   await page.getByRole('button', { name: `Désinscrire ${firstName}` }).click();
   await expect(enrolled(page)).not.toContainText(firstName);
+}
+
+export async function cuttableSocket(page: Page) {
+  let down = false;
+  const open = new Set<WebSocketRoute>();
+  await page.routeWebSocket(/\/api\/socket\.io\//, (ws) => {
+    if (down) return void ws.close();
+    ws.connectToServer();
+    open.add(ws);
+  });
+  await page.reload();
+  return {
+    cut: async () => {
+      down = true;
+      await Promise.all([...open].map((ws) => ws.close()));
+      open.clear();
+    },
+    restore: () => {
+      down = false;
+    },
+  };
 }

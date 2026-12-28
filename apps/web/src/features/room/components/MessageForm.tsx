@@ -18,10 +18,11 @@ export function MessageForm({ onSend, onTyping, onStopTyping, disabled = false }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    const content = draft;
     try {
-      await onSend(draft);
+      await onSend(content);
       onStopTyping?.();
-      setDraft('');
+      setDraft((current) => (current === content ? '' : current));
       setError(null);
     } catch (err) {
       setError(errorMessage(err instanceof SocketError ? err.code : 'TIMEOUT'));
