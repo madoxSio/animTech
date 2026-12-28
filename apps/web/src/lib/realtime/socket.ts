@@ -21,6 +21,7 @@ export function getSocket(): AppSocket {
     socket.on('connect', () => {
       everConnected = true;
     });
+    window.addEventListener('offline', () => socket?.io.engine?.close());
   }
   return socket;
 }

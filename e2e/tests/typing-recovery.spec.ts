@@ -44,3 +44,19 @@ test('après une coupure réseau, les messages manqués sont rattrapés', async 
   await expect(messages(karim)).toContainText(`Manqué 2 ${stamp}`);
   await expect(members(lea)).toContainText('Karim');
 });
+
+test('le mode « Hors ligne » du navigateur coupe puis rétablit la connexion', async ({ openAs }) => {
+  const lea = await openAs(ACCOUNTS.lea);
+  const karim = await openAs(ACCOUNTS.karim);
+  await joinRoom(lea, ROOM);
+  await joinRoom(karim, ROOM);
+  await expect(members(lea)).toContainText('Karim');
+
+  await karim.context().setOffline(true);
+  await expect(karim.getByText('Connexion perdue. Reconnexion automatique en cours…')).toBeVisible();
+  await expect(members(lea)).not.toContainText('Karim');
+
+  await karim.context().setOffline(false);
+  await expect(members(lea)).toContainText('Karim', { timeout: 15_000 });
+  await expect(karim.getByText(/^Reconnecté/)).toBeVisible();
+});

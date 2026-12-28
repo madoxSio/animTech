@@ -65,6 +65,11 @@ Karim (reconnexion)                         Serveur
 - **Pas de doublon** : la requête utilise `sent_at >= since`, donc elle renvoie aussi le dernier message connu. `mergeById` (`lib/realtime/merge.ts`) l'ignore. On préfère renvoyer un message de trop qu'en perdre un qui aurait la même milliseconde.
 - **Le reste de l'état** (présents, inscrits, exclus) revient dans le même ack, déjà complet. Les inscriptions gardent la version la plus récente grâce à leur numéro de version (étape 4).
 
+### Détecter la coupure vite
+
+- Le navigateur prévient quand il perd le réseau (événement `offline`) : on ferme alors la connexion tout de suite (`socket.io.engine.close()`), et socket.io lance ses essais de reconnexion. C'est aussi ce qui fait marcher la case « Hors ligne » des outils de développement pendant la démo.
+- Si la connexion meurt **sans prévenir** (Wi-Fi qui décroche), c'est le **ping** de socket.io qui la détecte : le serveur envoie un ping toutes les 10 s et attend la réponse 5 s (`pingInterval`, `pingTimeout` dans `socket-server.ts`). Une connexion morte est donc repérée en 15 s au plus, au lieu de 45 s par défaut.
+
 ### L'état de connexion, partout
 
 `lib/realtime/socket.ts` retient si la socket a déjà été connectée. `use-connection-status.ts` l'expose avec **`useSyncExternalStore`**, le hook React prévu pour lire une source extérieure (ici, socket.io) :
@@ -160,8 +165,8 @@ Une conversation, c'est « Léa→Karim **ou** Karim→Léa ». En rangeant la p
 ## 5. Tests
 
 - **Unitaires (77)** : `inspectImage` (signatures, SVG, taille), `SendImage` et `GetMessageImage`, `JoinRoom` (rattrapage de plus de 50 messages, refus), `createDirectMessage`, les cas d'usage des messages privés (ordre, non-lus, lecture, refus).
-- **e2e (29)** :
-  - `typing-recovery.spec.ts` : l'indicateur apparaît chez Léa et pas chez Karim, puis disparaît. Pour la coupure, `page.routeWebSocket` de Playwright se place entre le navigateur et le serveur et **ferme la connexion** ; on vérifie le bandeau, le bouton désactivé, puis « Reconnecté : 2 messages rattrapés ».
+- **e2e (30)** :
+  - `typing-recovery.spec.ts` : l’indicateur apparaît chez Léa et pas chez Karim, puis disparaît. Un test passe le navigateur de Karim « hors ligne » et vérifie qu’il revient. Pour une coupure sans prévenir, `page.routeWebSocket` de Playwright se place entre le navigateur et le serveur et **ferme la connexion** ; on vérifie le bandeau, le bouton désactivé, puis « Reconnecté : 2 messages rattrapés ».
   - `images.spec.ts` : un PNG envoyé par Léa s'affiche chez Karim (l'image est vraiment chargée : 8 px de large). Un `.txt` est refusé par le navigateur, un faux PNG par le serveur.
   - `direct-messages.spec.ts` : Léa a 2 onglets, Karim lui écrit, les 2 badges montent ; elle lit sur l'un, l'autre repasse à 0 ; sa réponse apparaît chez Karim et sur son autre onglet. Samia ne voit pas la conversation.
 

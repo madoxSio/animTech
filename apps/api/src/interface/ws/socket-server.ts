@@ -24,6 +24,8 @@ export function createSocketServer(
   const io: AppServer = new Server(app.server, {
     path: '/api/socket.io',
     maxHttpBufferSize: MAX_PACKET_BYTES,
+    pingInterval: 10_000,
+    pingTimeout: 5_000,
     adapter: createAdapter(redis.duplicate(), redis.duplicate()),
   });
 
