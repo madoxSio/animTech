@@ -5,6 +5,7 @@ import { GetActivity } from './application/use-cases/get-activity.js';
 import { GetDashboard } from './application/use-cases/get-dashboard.js';
 import { GetHealth } from './application/use-cases/get-health.js';
 import { GetNotifications } from './application/use-cases/get-notifications.js';
+import { KickFromRoom } from './application/use-cases/kick-from-room.js';
 import { JoinRoom } from './application/use-cases/join-room.js';
 import { LeaveRoom } from './application/use-cases/leave-room.js';
 import { ListActivities } from './application/use-cases/list-activities.js';
@@ -16,6 +17,7 @@ import { PublishNews } from './application/use-cases/publish-news.js';
 import { ReportRoomActivity } from './application/use-cases/report-room-activity.js';
 import { SendMessage } from './application/use-cases/send-message.js';
 import { TrackConnection } from './application/use-cases/track-connection.js';
+import { UnbanFromRoom } from './application/use-cases/unban-from-room.js';
 import { UnenrollChild } from './application/use-cases/unenroll-child.js';
 import { loadEnv } from './config/env.js';
 import { isDatabaseEmpty, loadFixtures } from './infrastructure/fixtures/load-fixtures.js';
@@ -26,6 +28,7 @@ import { PgFollowerRepository } from './infrastructure/postgres/pg-follower-repo
 import { PgMessageRepository } from './infrastructure/postgres/pg-message-repository.js';
 import { PgNewsRepository } from './infrastructure/postgres/pg-news-repository.js';
 import { PgNotificationRepository } from './infrastructure/postgres/pg-notification-repository.js';
+import { PgRoomBanRepository } from './infrastructure/postgres/pg-room-ban-repository.js';
 import { PgUserRepository } from './infrastructure/postgres/pg-user-repository.js';
 import { createPgPool } from './infrastructure/postgres/pool.js';
 import { PostgresHealthProbe } from './infrastructure/postgres/postgres-health-probe.js';
@@ -60,6 +63,7 @@ async function main(): Promise<void> {
   const news = new PgNewsRepository(pool);
   const notifications = new PgNotificationRepository(pool);
   const followers = new PgFollowerRepository(pool);
+  const bans = new PgRoomBanRepository(pool);
   const presence = new RedisPresenceStore(redis);
   const tokens = new JoseTokenService(env.JWT_SECRET, env.SESSION_TTL_SECONDS);
   const hasher = new ScryptPasswordHasher();
@@ -110,12 +114,24 @@ async function main(): Promise<void> {
 
   const io = createSocketServer(app, authenticate, redis);
   registerHandlers(io, {
-    joinRoom: new JoinRoom(activities, messages, presence, users, followers),
+    joinRoom: new JoinRoom(activities, messages, presence, users, followers, bans),
     leaveRoom: new LeaveRoom(presence, users),
     sendMessage: new SendMessage(messages, presence, randomUUID, clock),
     enrollChild: new EnrollChild(activities, children, presence, clock),
     unenrollChild: new UnenrollChild(activities, presence),
     reportRoomActivity,
+    kickFromRoom: new KickFromRoom(
+      activities,
+      users,
+      bans,
+      followers,
+      presence,
+      notifications,
+      bus,
+      randomUUID,
+      clock,
+    ),
+    unbanFromRoom: new UnbanFromRoom(bans, users),
     onError,
   });
 

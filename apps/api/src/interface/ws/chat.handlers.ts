@@ -38,7 +38,7 @@ export function registerChatHandlers(io: AppServer, socket: AppSocket, guard: Gu
         return ack({ ok: false, error: result.error });
       }
 
-      const { activity, history, members, authors } = result.value;
+      const { activity, history, members, authors, banned } = result.value;
       const authorsById = new Map(authors.map((a) => [a.id, a]));
       const memberDtos = members.map(toRoomMember);
 
@@ -49,6 +49,7 @@ export function registerChatHandlers(io: AppServer, socket: AppSocket, guard: Gu
           history: history.map((m) => toChatMessage(m, authorsById.get(m.authorId))),
           members: memberDtos,
           roster: toRoster(activity),
+          banned: banned.map(toRoomMember),
         },
       });
       socket.to(roomId).emit('room:presence', { roomId, members: memberDtos });
