@@ -25,6 +25,8 @@ apps/api/
     │   │   └── supervision.ts           règle ACM : requiredStaff(âges) → nb d'animateurs nécessaires
     │   ├── chat/message.ts              createMessage() : refuse un message vide ou trop long
     │   ├── child/child.ts               type Child + ageAt(enfant, date)
+    │   ├── news/news.ts                 createNews() : titre et texte obligatoires, longueurs max
+    │   ├── notification/notification.ts createNotification() : non lue, texte raccourci si trop long
     │   └── user/user.ts                 type User + rôles 'animateur' | 'direction'
     │
     ├── application/                     ② CE QU'ON PEUT FAIRE — n'importe que domain
@@ -36,7 +38,11 @@ apps/api/
     │   │   ├── token-service.ts         issue, verify (jeton de session)
     │   │   ├── health-probe.ts          check() d'une dépendance
     │   │   ├── message-repository.ts    save, listRecent
-    │   │   ├── presence-store.ts        join, leave, members (qui est dans quel salon)
+    │   │   ├── presence-store.ts        qui est dans quel salon, qui est connecté
+    │   │   ├── event-bus.ts             publish / subscribe des événements temps réel (AppEvent)
+    │   │   ├── news-repository.ts       save, listRecent
+    │   │   ├── notification-repository.ts   saveMany, listForUser, unreadCount, markAllRead
+    │   │   ├── follower-repository.ts   follow, followers (les salons « à moi »)
     │   │   └── clock.ts, id-generator.ts   l'heure et les ids, remplaçables dans les tests
     │   └── use-cases/                   une action = une classe avec execute()
     │       ├── login.ts                 email + mot de passe → utilisateur + jeton, ou INVALID_CREDENTIALS
@@ -49,6 +55,13 @@ apps/api/
     │       ├── enroll-child.ts          inscrire un jeune : dans le salon ? jeune connu ? règles, sous verrou
     │       ├── unenroll-child.ts        désinscrire un jeune, sous verrou
     │       ├── list-children.ts         liste des jeunes (menu « Jeune à inscrire »)
+    │       ├── publish-news.ts          direction seulement : enregistre, notifie tout le monde, publie sur le bus
+    │       ├── list-news.ts             20 dernières actus
+    │       ├── get-notifications.ts     20 dernières notifications + nombre de non lues
+    │       ├── mark-notifications-read.ts   tout marquer lu (et prévenir les autres onglets)
+    │       ├── report-room-activity.ts  après une action dans un salon : notifie les abonnés absents, tableau de bord à rafraîchir
+    │       ├── track-connection.ts      un flux SSE ouvert = utilisateur connecté
+    │       ├── get-dashboard.ts         activités + présents + messages du jour + connectés
     │       └── get-health.ts            état de Postgres et Redis
     │
     ├── infrastructure/                  ③ LES TECHNOS — implémentent les ports
@@ -58,6 +71,8 @@ apps/api/
     │   │   ├── migrations/001-initial.ts   SQL : tables users, children, activities, enrollments
     │   │   ├── migrations/002-messages.ts  SQL : table messages + index (salon, date)
     │   │   ├── migrations/003-activity-version.ts  SQL : colonne version (numéro de version des inscriptions)
+    │   │   ├── migrations/004-news-notifications.ts  SQL : tables news, notifications, room_followers
+    │   │   ├── pg-news-repository.ts, pg-notification-repository.ts, pg-follower-repository.ts
     │   │   ├── pg-message-repository.ts MessageRepository en SQL
     │   │   ├── migrations/index.ts      liste ordonnée des migrations
     │   │   ├── pg-activity-repository.ts   ActivityRepository en SQL, withLock = transaction + pg_advisory_xact_lock
@@ -67,7 +82,8 @@ apps/api/
     │   ├── redis/
     │   │   ├── client.ts                crée le client ioredis (pub/sub temps réel à venir)
     │   │   ├── redis-health-probe.ts    HealthProbe : PING
-    │   │   └── redis-presence-store.ts  PresenceStore : un hash par salon, compte les onglets
+    │   │   ├── redis-presence-store.ts  PresenceStore : un hash par salon + un hash « connectés », compte les onglets
+    │   │   └── redis-event-bus.ts       EventBus : Redis pub/sub sur le canal animtech:events
     │   ├── security/
     │   │   ├── scrypt-password-hasher.ts   PasswordHasher avec scrypt (hash salé)
     │   │   └── jose-token-service.ts    TokenService avec JWT signé (librairie jose)
@@ -84,7 +100,10 @@ apps/api/
     │           ├── health.routes.ts     GET /api/health
     │           ├── auth.routes.ts       POST /login, POST /logout, GET /me
     │           ├── activity.routes.ts   GET /api/activities, GET /api/activities/:id
-    │           └── child.routes.ts      GET /api/children
+    │           ├── child.routes.ts      GET /api/children
+    │           ├── news.routes.ts       GET /api/news, POST /api/news (direction)
+    │           ├── notification.routes.ts   GET /api/notifications, POST /api/notifications/read
+    │           └── dashboard.routes.ts  GET /api/dashboard (direction)
     │   ├── ws/
     │   │   ├── socket-server.ts         socket.io greffé sur Fastify, auth par cookie au handshake
     │   │   ├── register-handlers.ts     à chaque connexion : crée la file (guard), branche chat + inscriptions
@@ -92,11 +111,15 @@ apps/api/
     │   │   ├── chat.handlers.ts         room:join (avec la liste des inscrits), room:message, room:leave
     │   │   ├── enrollment.handlers.ts   enrollment:add, enrollment:remove → ack + enrollment:changed
     │   │   └── presenters.ts            entité → ChatMessage / RoomMember / ActivityRoster
+    │   ├── sse/
+    │   │   ├── events.routes.ts         GET /api/events : ouvre le flux, envoie l'état complet, puis les événements
+    │   │   ├── sse-stream.ts            en-têtes text/event-stream, format « event: / data: », battement de cœur
+    │   │   ├── sse-hub.ts               les flux ouverts sur cette instance : toAll, toUser, toRole
+    │   │   └── register-sse.ts          bus → hub : actus à tous, notification à son destinataire, tableau de bord à la direction
     │   └── validation.ts                isUuid() : contrôle des données venant du réseau
-    │   (à venir : interface/sse pour SSE)
     │
     ├── config/env.ts                    lit et valide les variables d'environnement (Zod)
-    ├── testing/in-memory-activity-repository.ts   faux repository pour les tests des cas d'usage
+    ├── testing/                     fausses implémentations des ports pour les tests (activités, présence, bus, notifications)
     ├── main.ts                          ⑤ COMPOSITION ROOT : crée les adapters, les injecte, démarre
     └── seed.ts                          script : recharge les fixtures (node dist/seed.js)
 ```
@@ -114,10 +137,12 @@ apps/web/
     │   ├── page.tsx         / → redirige vers /activities
     │   ├── login/page.tsx   /login
     │   └── (app)/           groupe « connecté » (les parenthèses n'apparaissent pas dans l'URL)
-    │       ├── layout.tsx   serveur : lit l'utilisateur, AppHeader, UserProvider
-    │       └── activities/
-    │           ├── page.tsx         /activities : liste rendue côté serveur
-    │           └── [id]/page.tsx    /activities/:id : activité + jeunes côté serveur, salon côté client
+    │       ├── layout.tsx   serveur : lit l'utilisateur ; AppHeader, UserProvider, NotificationsProvider, toast
+    │       ├── activities/
+    │       │   ├── page.tsx         /activities : liste rendue côté serveur
+    │       │   └── [id]/page.tsx    /activities/:id : activité + jeunes côté serveur, salon côté client
+    │       ├── news/page.tsx        /news : actus côté serveur, puis en direct ; formulaire pour la direction
+    │       └── dashboard/page.tsx   /dashboard : direction seulement
     │
     ├── components/          ② LES BRIQUES GÉNÉRIQUES : ne connaissent aucun métier
     │   ├── ui/              Button, Card, Badge, Field, Alert
@@ -132,13 +157,18 @@ apps/web/
     │   ├── room/
     │   │   ├── components/  ActivityRoom (assemble la page), MemberList, MessageList, MessageForm
     │   │   └── hooks/       use-room : rejoindre, écouter, envoyer (WebSocket)
-    │   └── enrollment/
-    │       ├── components/  EnrollmentPanel : places, inscrits, formulaire, refus
-    │       └── hooks/       use-enrollment : inscrire, désinscrire, garder la version la plus récente
+    │   ├── enrollment/
+    │   │   ├── components/  EnrollmentPanel : places, inscrits, formulaire, refus
+    │   │   └── hooks/       use-enrollment : inscrire, désinscrire, garder la version la plus récente
+    │   ├── notifications/
+    │   │   ├── context/     NotificationsProvider : état des notifications, alimenté par le flux SSE
+    │   │   └── components/  NotificationBell (cloche + liste), NotificationToast (bandeau à l'arrivée)
+    │   ├── news/components/ NewsFeed (fil en direct), PublishNewsForm (direction)
+    │   └── dashboard/components/  DashboardView (tableau en direct)
     │
     ├── lib/                 ④ LES OUTILS TECHNIQUES : aucun JSX
-    │   ├── api/             server.ts (fetch côté serveur avec cookie), client.ts (fetch navigateur), types.ts
-    │   ├── realtime/        socket.ts (socket unique), emit.ts (ack → Promise), errors.ts (codes → français)
+    │   ├── api/             server.ts (fetch serveur avec cookie), session.ts (currentUser), client.ts (fetch navigateur)
+    │   ├── realtime/        socket.ts, event-stream.ts (EventSource unique + useServerEvent), emit.ts, errors.ts
     │   └── format/date.ts   dates et heures en Europe/Paris
     └── styles/globals.css
 ```
@@ -161,7 +191,8 @@ e2e/
     ├── auth.spec.ts         redirection, mauvais mot de passe, les 3 comptes
     ├── activities.spec.ts   rendu serveur, salon inconnu = 404
     ├── chat.spec.ts         2 navigateurs : présence, message en direct, refus, onglets, historique
-    └── enrollment.spec.ts   inscription vue en direct, conflit, encadrement, activité close, course à la dernière place
+    ├── enrollment.spec.ts   inscription vue en direct, conflit, encadrement, activité close, course à la dernière place
+    └── realtime.spec.ts     SSE : annonce en direct, notification sur une autre page et 2 onglets, tableau de bord, droits
 ```
 
 ## Le reste, en bref
