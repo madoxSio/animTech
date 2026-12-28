@@ -1,5 +1,7 @@
 import type { ClientToServerEvents, ServerToClientEvents } from '@animtech/shared';
+import { createAdapter } from '@socket.io/redis-adapter';
 import type { FastifyInstance } from 'fastify';
+import type { Redis } from 'ioredis';
 import { Server, type Socket } from 'socket.io';
 import type { Authenticate } from '../../application/use-cases/authenticate.js';
 import type { User } from '../../domain/user/user.js';
@@ -12,8 +14,15 @@ export interface SocketData {
 export type AppServer = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>;
 export type AppSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>;
 
-export function createSocketServer(app: FastifyInstance, authenticate: Authenticate): AppServer {
-  const io: AppServer = new Server(app.server, { path: '/api/socket.io' });
+export function createSocketServer(
+  app: FastifyInstance,
+  authenticate: Authenticate,
+  redis: Redis,
+): AppServer {
+  const io: AppServer = new Server(app.server, {
+    path: '/api/socket.io',
+    adapter: createAdapter(redis.duplicate(), redis.duplicate()),
+  });
 
   io.use(async (socket, next) => {
     const cookies = app.parseCookie(socket.handshake.headers.cookie ?? '');

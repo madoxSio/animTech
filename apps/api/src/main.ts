@@ -2,51 +2,85 @@ import { randomUUID } from 'node:crypto';
 import { Authenticate } from './application/use-cases/authenticate.js';
 import { EnrollChild } from './application/use-cases/enroll-child.js';
 import { GetActivity } from './application/use-cases/get-activity.js';
+import { GetDashboard } from './application/use-cases/get-dashboard.js';
 import { GetHealth } from './application/use-cases/get-health.js';
+import { GetNotifications } from './application/use-cases/get-notifications.js';
 import { JoinRoom } from './application/use-cases/join-room.js';
 import { LeaveRoom } from './application/use-cases/leave-room.js';
-import { ListChildren } from './application/use-cases/list-children.js';
 import { ListActivities } from './application/use-cases/list-activities.js';
+import { ListChildren } from './application/use-cases/list-children.js';
+import { ListNews } from './application/use-cases/list-news.js';
 import { Login } from './application/use-cases/login.js';
+import { MarkNotificationsRead } from './application/use-cases/mark-notifications-read.js';
+import { PublishNews } from './application/use-cases/publish-news.js';
+import { ReportRoomActivity } from './application/use-cases/report-room-activity.js';
 import { SendMessage } from './application/use-cases/send-message.js';
+import { TrackConnection } from './application/use-cases/track-connection.js';
 import { UnenrollChild } from './application/use-cases/unenroll-child.js';
 import { loadEnv } from './config/env.js';
 import { isDatabaseEmpty, loadFixtures } from './infrastructure/fixtures/load-fixtures.js';
 import { migrate } from './infrastructure/postgres/migrate.js';
-import { PgMessageRepository } from './infrastructure/postgres/pg-message-repository.js';
-import { PgChildRepository } from './infrastructure/postgres/pg-child-repository.js';
 import { PgActivityRepository } from './infrastructure/postgres/pg-activity-repository.js';
+import { PgChildRepository } from './infrastructure/postgres/pg-child-repository.js';
+import { PgFollowerRepository } from './infrastructure/postgres/pg-follower-repository.js';
+import { PgMessageRepository } from './infrastructure/postgres/pg-message-repository.js';
+import { PgNewsRepository } from './infrastructure/postgres/pg-news-repository.js';
+import { PgNotificationRepository } from './infrastructure/postgres/pg-notification-repository.js';
 import { PgUserRepository } from './infrastructure/postgres/pg-user-repository.js';
 import { createPgPool } from './infrastructure/postgres/pool.js';
 import { PostgresHealthProbe } from './infrastructure/postgres/postgres-health-probe.js';
 import { createRedis } from './infrastructure/redis/client.js';
+import { RedisEventBus } from './infrastructure/redis/redis-event-bus.js';
 import { RedisHealthProbe } from './infrastructure/redis/redis-health-probe.js';
 import { RedisPresenceStore, clearPresence } from './infrastructure/redis/redis-presence-store.js';
 import { JoseTokenService } from './infrastructure/security/jose-token-service.js';
 import { ScryptPasswordHasher } from './infrastructure/security/scrypt-password-hasher.js';
 import { buildHttpServer } from './interface/http/server.js';
+import { forwardEventsToSse } from './interface/sse/register-sse.js';
+import { SseHub } from './interface/sse/sse-hub.js';
 import { registerHandlers } from './interface/ws/register-handlers.js';
 import { createSocketServer } from './interface/ws/socket-server.js';
 
 async function main(): Promise<void> {
   const env = loadEnv();
+  const onError = (error: unknown) => app.log.error(error);
+  const clock = () => new Date();
 
   const pool = createPgPool(env.DATABASE_URL);
   const applied = await migrate(pool);
   const redis = createRedis(env.REDIS_URL);
   await redis.connect();
   await clearPresence(redis);
+  const bus = await RedisEventBus.connect(redis, (error) => onError(error));
 
   const users = new PgUserRepository(pool);
   const activities = new PgActivityRepository(pool);
-  const tokens = new JoseTokenService(env.JWT_SECRET, env.SESSION_TTL_SECONDS);
-  const hasher = new ScryptPasswordHasher();
   const children = new PgChildRepository(pool);
   const messages = new PgMessageRepository(pool);
+  const news = new PgNewsRepository(pool);
+  const notifications = new PgNotificationRepository(pool);
+  const followers = new PgFollowerRepository(pool);
   const presence = new RedisPresenceStore(redis);
-  const authenticate = new Authenticate(tokens, users);
+  const tokens = new JoseTokenService(env.JWT_SECRET, env.SESSION_TTL_SECONDS);
+  const hasher = new ScryptPasswordHasher();
+
   const seeded = env.SEED_ON_START && (await isDatabaseEmpty(pool));
   if (seeded) await loadFixtures(pool, hasher);
+
+  const authenticate = new Authenticate(tokens, users);
+  const listNews = new ListNews(news);
+  const getDashboard = new GetDashboard(activities, presence, messages, users, clock);
+  const reportRoomActivity = new ReportRoomActivity(
+    activities,
+    children,
+    followers,
+    presence,
+    notifications,
+    bus,
+    randomUUID,
+    clock,
+  );
+  const hub = new SseHub();
 
   const app = buildHttpServer({
     logLevel: env.LOG_LEVEL,
@@ -60,26 +94,37 @@ async function main(): Promise<void> {
     listActivities: new ListActivities(activities),
     getActivity: new GetActivity(activities),
     listChildren: new ListChildren(children),
+    listNews,
+    publishNews: new PublishNews(news, users, notifications, bus, randomUUID, clock),
+    getNotifications: new GetNotifications(notifications),
+    markNotificationsRead: new MarkNotificationsRead(notifications, bus, clock),
+    getDashboard,
+    trackConnection: new TrackConnection(presence, bus),
+    hub,
+    onError,
   });
   if (applied.length > 0) app.log.info({ applied }, 'migrations appliquées');
   if (seeded) app.log.info('base vide : fixtures chargées');
 
-  const io = createSocketServer(app, authenticate);
-  const clock = () => new Date();
+  const stopForwarding = forwardEventsToSse(bus, hub, getDashboard, onError);
+
+  const io = createSocketServer(app, authenticate, redis);
   registerHandlers(io, {
-    joinRoom: new JoinRoom(activities, messages, presence, users),
+    joinRoom: new JoinRoom(activities, messages, presence, users, followers),
     leaveRoom: new LeaveRoom(presence, users),
     sendMessage: new SendMessage(messages, presence, randomUUID, clock),
     enrollChild: new EnrollChild(activities, children, presence, clock),
     unenrollChild: new UnenrollChild(activities, presence),
-    onError: (error) => app.log.error(error),
+    reportRoomActivity,
+    onError,
   });
 
   const shutdown = async (signal: string) => {
     app.log.info({ signal }, 'arrêt en cours');
+    stopForwarding();
     io.disconnectSockets(true);
     await app.close();
-    await Promise.allSettled([pool.end(), redis.quit()]);
+    await Promise.allSettled([bus.close(), pool.end(), redis.quit()]);
     process.exit(0);
   };
   process.once('SIGTERM', () => void shutdown('SIGTERM'));

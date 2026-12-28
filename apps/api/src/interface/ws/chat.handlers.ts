@@ -1,5 +1,6 @@
 import type { JoinRoom } from '../../application/use-cases/join-room.js';
 import type { LeaveRoom } from '../../application/use-cases/leave-room.js';
+import type { ReportRoomActivity } from '../../application/use-cases/report-room-activity.js';
 import type { SendMessage } from '../../application/use-cases/send-message.js';
 import { isUuid } from '../validation.js';
 import type { Guard } from './guard.js';
@@ -10,6 +11,7 @@ export interface ChatDeps {
   joinRoom: JoinRoom;
   leaveRoom: LeaveRoom;
   sendMessage: SendMessage;
+  reportRoomActivity: ReportRoomActivity;
 }
 
 export function registerChatHandlers(io: AppServer, socket: AppSocket, guard: Guard, deps: ChatDeps): void {
@@ -18,6 +20,7 @@ export function registerChatHandlers(io: AppServer, socket: AppSocket, guard: Gu
   const leave = async (roomId: string) => {
     const members = await deps.leaveRoom.execute(user, roomId);
     io.to(roomId).emit('room:presence', { roomId, members: members.map(toRoomMember) });
+    await deps.reportRoomActivity.execute({ kind: 'presence', activityId: roomId });
   };
 
   socket.on('room:join', ({ roomId }, ack) =>
@@ -49,6 +52,7 @@ export function registerChatHandlers(io: AppServer, socket: AppSocket, guard: Gu
         },
       });
       socket.to(roomId).emit('room:presence', { roomId, members: memberDtos });
+      await deps.reportRoomActivity.execute({ kind: 'presence', activityId: roomId });
     }, ack),
   );
 
@@ -70,6 +74,12 @@ export function registerChatHandlers(io: AppServer, socket: AppSocket, guard: Gu
       const message = toChatMessage(result.value, user);
       ack({ ok: true, data: message });
       socket.to(roomId).emit('room:message', message);
+      await deps.reportRoomActivity.execute({
+        kind: 'message',
+        activityId: roomId,
+        actor: user,
+        content: message.content,
+      });
     }, ack),
   );
 
