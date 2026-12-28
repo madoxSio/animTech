@@ -30,8 +30,10 @@ export const test = base.extend<{ openAs: (account: Account) => Promise<Page> }>
   },
 });
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export async function joinRoom(page: Page, title: string): Promise<void> {
-  await page.getByRole('link', { name: new RegExp(title) }).click();
+  await page.getByRole('link', { name: new RegExp(escapeRegExp(title)) }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
 }
 
@@ -41,4 +43,28 @@ export const messages = (page: Page) => page.getByLabel('Messages');
 export async function say(page: Page, text: string): Promise<void> {
   await page.getByLabel('Message', { exact: true }).fill(text);
   await page.getByRole('button', { name: 'Envoyer' }).click();
+}
+
+export const enrolled = (page: Page) => page.getByLabel('Jeunes inscrits');
+export const places = (page: Page) => page.getByLabel('Places restantes');
+export const panel = (page: Page) => page.getByLabel('Inscriptions');
+export const refusal = (page: Page) => panel(page).getByRole('alert');
+export const confirmation = (page: Page) => panel(page).getByRole('status');
+
+export async function chooseChild(page: Page, firstName: string): Promise<void> {
+  const select = page.getByLabel('Jeune à inscrire');
+  const value = await select
+    .locator('option', { hasText: new RegExp(`^${firstName} \\(`) })
+    .getAttribute('value');
+  await select.selectOption(value!);
+}
+
+export async function enroll(page: Page, firstName: string): Promise<void> {
+  await chooseChild(page, firstName);
+  await page.getByRole('button', { name: 'Inscrire', exact: true }).click();
+}
+
+export async function unenroll(page: Page, firstName: string): Promise<void> {
+  await page.getByRole('button', { name: `Désinscrire ${firstName}` }).click();
+  await expect(enrolled(page)).not.toContainText(firstName);
 }
