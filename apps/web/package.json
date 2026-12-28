@@ -11,11 +11,20 @@
   },
   "dependencies": {
     "@animtech/shared": "*",
+    "@tailwindcss/postcss": "^4.3.5",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.96.0",
     "next": "^16.5.3",
+    "postcss": "^8.5.35",
+    "radix-ui": "^1.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
-    "socket.io-client": "^4.8.4"
+    "shadcn": "^4.24.1",
+    "socket.io-client": "^4.8.4",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
