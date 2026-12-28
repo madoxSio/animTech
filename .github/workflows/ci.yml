@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
       - run: docker compose up --build -d --wait
-      - name: L'API répond via nginx
+      - name: L'API répond via Traefik
         run: curl --fail --retry 5 --retry-delay 2 http://localhost:8080/api/health
       - name: Les comptes de test se connectent
         run: |
@@ -43,6 +43,19 @@ jobs:
               -d "{\"email\":\"$email\",\"password\":\"$password\"}" http://localhost:8080/api/auth/login
             curl --fail -s -b cookies.txt http://localhost:8080/api/activities > /dev/null
           done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Tests de bout en bout (2 navigateurs)
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: e2e/test-results
       - name: Logs en cas d'échec
         if: failure()
         run: docker compose logs
