@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { AppHeader } from '@/components/layout/AppHeader';
-import { ConnectionBanner } from '@/components/layout/ConnectionBanner';
+import { AppShell } from '@/components/layout/AppShell';
 import { UserProvider } from '@/features/auth/context/user-context';
 import { DirectMessageToast } from '@/features/messages/components/DirectMessageToast';
 import { DirectMessagesProvider } from '@/features/messages/context/direct-messages-context';
@@ -15,11 +14,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <UserProvider user={user}>
       <NotificationsProvider>
         <DirectMessagesProvider>
-          <div className="layout">
-            <AppHeader user={user} />
-            <ConnectionBanner />
-            <main>{children}</main>
-          </div>
+          <AppShell user={user}>{children}</AppShell>
           <NotificationToast />
           <DirectMessageToast />
         </DirectMessagesProvider>
