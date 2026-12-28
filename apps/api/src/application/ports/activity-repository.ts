@@ -6,4 +6,5 @@ export interface ActivityRepository {
   list(): Promise<Activity[]>;
   scheduleOfChild(childId: string): Promise<TimeSlot[]>;
   save(activity: Activity): Promise<void>;
+  withLock<T>(keys: readonly string[], work: (repo: ActivityRepository) => Promise<T>): Promise<T>;
 }

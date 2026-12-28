@@ -11,6 +11,7 @@ interface ActivityRow {
   capacity: number;
   staff_count: number;
   status: ActivityStatus;
+  version: number;
   enrollments: { child_id: string; age: number; enrolled_by: string; enrolled_at: string }[];
 }
 
@@ -29,6 +30,7 @@ const toActivity = (r: ActivityRow): Activity =>
     capacity: r.capacity,
     staffCount: r.staff_count,
     status: r.status,
+    version: r.version,
     enrollments: r.enrollments.map((e): Enrollment => ({
       childId: e.child_id,
       age: e.age,
@@ -37,26 +39,34 @@ const toActivity = (r: ActivityRow): Activity =>
     })),
   });
 
+type Db = pg.Pool | pg.PoolClient;
+
 export class PgActivityRepository implements ActivityRepository {
-  constructor(private readonly pool: pg.Pool) {}
+  constructor(
+    private readonly pool: pg.Pool,
+    private readonly tx?: pg.PoolClient,
+  ) {}
+
+  private get db(): Db {
+    return this.tx ?? this.pool;
+  }
 
   async findById(id: string): Promise<Activity | null> {
-    const { rows } = await this.pool.query<ActivityRow>(
-      `${SELECT_ACTIVITIES} WHERE a.id = $1 GROUP BY a.id`,
-      [id],
-    );
+    const { rows } = await this.db.query<ActivityRow>(`${SELECT_ACTIVITIES} WHERE a.id = $1 GROUP BY a.id`, [
+      id,
+    ]);
     return rows[0] ? toActivity(rows[0]) : null;
   }
 
   async list(): Promise<Activity[]> {
-    const { rows } = await this.pool.query<ActivityRow>(
+    const { rows } = await this.db.query<ActivityRow>(
       `${SELECT_ACTIVITIES} GROUP BY a.id ORDER BY a.starts_at`,
     );
     return rows.map(toActivity);
   }
 
   async scheduleOfChild(childId: string): Promise<TimeSlot[]> {
-    const { rows } = await this.pool.query<{ starts_at: Date; ends_at: Date }>(
+    const { rows } = await this.db.query<{ starts_at: Date; ends_at: Date }>(
       `SELECT a.starts_at, a.ends_at FROM activities a
        JOIN enrollments e ON e.activity_id = a.id WHERE e.child_id = $1`,
       [childId],
@@ -65,14 +75,12 @@ export class PgActivityRepository implements ActivityRepository {
   }
 
   async save(activity: Activity): Promise<void> {
-    const client = await this.pool.connect();
-    try {
-      await client.query('BEGIN');
+    await this.transaction(async (client) => {
       await client.query(
-        `INSERT INTO activities (id, title, starts_at, ends_at, capacity, staff_count, status)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+        `INSERT INTO activities (id, title, starts_at, ends_at, capacity, staff_count, status, version)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          ON CONFLICT (id) DO UPDATE SET title = $2, starts_at = $3, ends_at = $4,
-           capacity = $5, staff_count = $6, status = $7`,
+           capacity = $5, staff_count = $6, status = $7, version = $8`,
         [
           activity.id,
           activity.title,
@@ -81,7 +89,12 @@ export class PgActivityRepository implements ActivityRepository {
           activity.capacity,
           activity.staffCount,
           activity.status,
+          activity.version,
         ],
+      );
+      await client.query(
+        'DELETE FROM enrollments WHERE activity_id = $1 AND NOT (child_id = ANY($2::uuid[]))',
+        [activity.id, activity.enrollments.map((e) => e.childId)],
       );
       for (const e of activity.enrollments) {
         await client.query(
@@ -90,7 +103,27 @@ export class PgActivityRepository implements ActivityRepository {
           [activity.id, e.childId, e.age, e.enrolledBy, e.enrolledAt],
         );
       }
+    });
+  }
+
+  async withLock<T>(keys: readonly string[], work: (repo: ActivityRepository) => Promise<T>): Promise<T> {
+    return this.transaction(async (client) => {
+      for (const key of [...keys].sort()) {
+        await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [key]);
+      }
+      return work(new PgActivityRepository(this.pool, client));
+    });
+  }
+
+  private async transaction<T>(work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
+    if (this.tx) return work(this.tx);
+
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await work(client);
       await client.query('COMMIT');
+      return result;
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
