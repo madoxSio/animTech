@@ -16,21 +16,21 @@ export class SendMessage {
     private readonly now: Clock,
   ) {}
 
-    async execute(user: User, roomId: string, content: string): Promise<Result<Message, SendMessageError>> {
-        const members = await this.presence.members(roomId);
-        if(!members.includes(user.id)) return fail('NOT_IN_ROOM')
-        
-        const result = createMessage({
-            id: this.newId(),
-            roomId,
-            authorId: user.id,
-            content,
-            sentAt: this.now(),
-        });
-        
-        if(!result.ok) return result;
+  async execute(user: User, roomId: string, content: string): Promise<Result<Message, SendMessageError>> {
+    const members = await this.presence.members(roomId);
+    if (!members.includes(user.id)) return fail('NOT_IN_ROOM');
 
-        await this.messages.save(result.value);
-        return result;
-    }
-} 
+    const result = createMessage({
+      id: this.newId(),
+      roomId,
+      authorId: user.id,
+      content,
+      sentAt: this.now(),
+    });
+
+    if (!result.ok) return result;
+
+    await this.messages.save(result.value);
+    return result;
+  }
+}

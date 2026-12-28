@@ -1,6 +1,6 @@
-import type { Message } from '../../domain/chat/message.js'
+import type { Message } from '../../domain/chat/message.js';
 
 export interface MessageRepository {
-    save(message: Message): Promise<void>;
-    listRecent(roomId: string, limit: number): Promise<Message[]>;
+  save(message: Message): Promise<void>;
+  listRecent(roomId: string, limit: number): Promise<Message[]>;
 }

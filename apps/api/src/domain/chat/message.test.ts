@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { createMessage, MAX_MESSAGE_LENGTH } from './message.js'
+import { describe, expect, it } from 'vitest';
+import { createMessage, MAX_MESSAGE_LENGTH } from './message.js';
 
 const base = { id: 'm1', roomId: 'r1', authorId: 'u1', sentAt: new Date() };
 
