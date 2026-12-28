@@ -1,6 +1,7 @@
 import type { JoinRoom } from '../../application/use-cases/join-room.js';
 import type { LeaveRoom } from '../../application/use-cases/leave-room.js';
 import type { SendMessage } from '../../application/use-cases/send-message.js';
+import { isUuid } from '../validation.js';
 import { toChatMessage, toRoomMember } from './presenters.js';
 import type { AppServer, AppSocket } from './socket-server.js';
 
@@ -32,6 +33,7 @@ export function registerChatHandlers(io: AppServer, deps: ChatDeps): void {
 
     socket.on('room:join', ({ roomId }, ack) =>
       guard(async () => {
+        if (!isUuid(roomId)) return ack({ ok: false, error: 'ROOM_NOT_FOUND' });
         if (socket.rooms.has(roomId)) {
           await socket.leave(roomId);
           await leave(roomId);
@@ -66,6 +68,7 @@ export function registerChatHandlers(io: AppServer, deps: ChatDeps): void {
 
     socket.on('room:message', ({ roomId, content }, ack) =>
       guard(async () => {
+        if (typeof content !== 'string') return ack({ ok: false, error: 'INVALID_PAYLOAD' });
         if (!socket.rooms.has(roomId)) return ack({ ok: false, error: 'NOT_IN_ROOM' });
         const result = await deps.sendMessage.execute(user, roomId, content);
         if (!result.ok) return ack({ ok: false, error: result.error });
