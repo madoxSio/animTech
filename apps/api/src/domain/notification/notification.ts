@@ -1,4 +1,4 @@
-export const NOTIFICATION_KINDS = ['message', 'enrollment', 'news'] as const;
+export const NOTIFICATION_KINDS = ['message', 'enrollment', 'news', 'moderation'] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 export const MAX_NOTIFICATION_TEXT = 140;
