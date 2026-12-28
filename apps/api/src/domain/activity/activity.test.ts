@@ -21,6 +21,7 @@ const activity = (overrides: Partial<ActivityProps> = {}) =>
     staffCount: 1,
     status: 'open',
     enrollments: [],
+    version: 0,
     ...overrides,
   });
 
@@ -69,5 +70,37 @@ describe('Activity.enroll', () => {
     const a = activity({ capacity: 20 });
     for (let i = 0; i < 8; i++) expect(enroll(a, child(`p${i}`, '2022-01-01')).ok).toBe(true);
     expect(enroll(a, child('p8', '2022-01-01'))).toEqual({ ok: false, error: 'SUPERVISION_RATIO_EXCEEDED' });
+  });
+});
+
+describe('Activity.unenroll', () => {
+  it('libère la place et augmente la version', () => {
+    const a = activity({ capacity: 1 });
+    enroll(a, child('lina'));
+    const before = a.version;
+    expect(a.unenroll('lina').ok).toBe(true);
+    expect(a.remainingPlaces).toBe(1);
+    expect(a.version).toBe(before + 1);
+  });
+
+  it('refuse un jeune qui n’est pas inscrit', () => {
+    expect(activity().unenroll('lina')).toEqual({ ok: false, error: 'NOT_ENROLLED' });
+  });
+
+  it('refuse quand l’activité est close', () => {
+    const a = activity();
+    enroll(a, child('lina'));
+    a.close();
+    expect(a.unenroll('lina')).toEqual({ ok: false, error: 'ACTIVITY_CLOSED' });
+  });
+});
+
+describe('Activity.version', () => {
+  it('augmente à chaque inscription acceptée, pas sur un refus', () => {
+    const a = activity({ capacity: 1 });
+    enroll(a, child('lina'));
+    expect(a.version).toBe(1);
+    enroll(a, child('noah'));
+    expect(a.version).toBe(1);
   });
 });
