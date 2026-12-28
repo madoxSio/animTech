@@ -4,7 +4,8 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "e2e"
   ],
   "engines": {
     "node": ">=22"
@@ -18,7 +19,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci": "npm run format:check && npm run lint && npm run typecheck && npm test"
+    "ci": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "e2e": "npm run e2e -w @animtech/e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
