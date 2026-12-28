@@ -1,14 +1,11 @@
 'use client';
 
-import type { AuthUser } from '@animtech/shared';
-import { CalendarDays, LayoutDashboard, Megaphone, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ComponentType } from 'react';
-import { useDirectMessages } from '@/features/messages/context/direct-messages-context';
 import { cn } from '@/lib/utils';
 
-interface NavItem {
+export interface NavItem {
   href: string;
   label: string;
   icon: ComponentType<{ className?: string }>;
@@ -16,24 +13,8 @@ interface NavItem {
   ariaLabel?: string;
 }
 
-export function MainNav({ user }: { user: AuthUser }) {
+export function MainNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
-  const { unreadTotal } = useDirectMessages();
-
-  const items: NavItem[] = [
-    { href: '/activities', label: 'Activités', icon: CalendarDays },
-    {
-      href: '/messages',
-      label: 'Messages',
-      icon: MessageCircle,
-      badge: unreadTotal,
-      ariaLabel: `Messages privés, ${unreadTotal} non lu(s)`,
-    },
-    { href: '/news', label: 'Actus', icon: Megaphone },
-    ...(user.role === 'direction'
-      ? [{ href: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard }]
-      : []),
-  ];
 
   return (
     <nav
