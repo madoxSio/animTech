@@ -1,31 +1,36 @@
 'use client';
 
 import type { ChatMessage } from '@animtech/shared';
-import { useEffect, useRef } from 'react';
+import { ChatBubble } from '@/components/chat/ChatBubble';
+import { ChatScroller } from '@/components/chat/ChatScroller';
 import { formatTime } from '@/lib/format/date';
 
 export function MessageList({ messages, currentUserId }: { messages: ChatMessage[]; currentUserId: string }) {
-  const bottom = useRef<HTMLLIElement>(null);
-
-  useEffect(() => {
-    bottom.current?.scrollIntoView({ block: 'end' });
-  }, [messages]);
-
   return (
-    <ul className="card chat" aria-label="Messages">
-      {messages.length === 0 && <li className="muted">Aucun message pour l’instant.</li>}
-      {messages.map((m) => (
-        <li key={m.id} className={m.author.id === currentUserId ? 'mine' : ''}>
-          <span className="muted">
-            {m.author.displayName} · {formatTime(m.sentAt)}
-          </span>
-          {m.image && (
-            <img src={m.image.url} alt={`Photo envoyée par ${m.author.displayName}`} className="chat-image" />
-          )}
-          {m.content && <p>{m.content}</p>}
+    <ChatScroller label="Messages" watch={messages} className="flex-1">
+      {messages.length === 0 && (
+        <li className="m-auto text-sm text-muted-foreground">
+          Aucun message pour l’instant. Lance la discussion !
         </li>
+      )}
+      {messages.map((m, i) => (
+        <ChatBubble
+          key={m.id}
+          mine={m.author.id === currentUserId}
+          author={m.author.displayName}
+          time={formatTime(m.sentAt)}
+          showAuthor={messages[i - 1]?.author.id !== m.author.id}
+        >
+          {m.image && (
+            <img
+              src={m.image.url}
+              alt={`Photo envoyée par ${m.author.displayName}`}
+              className="mb-1 max-h-60 max-w-full rounded-lg"
+            />
+          )}
+          {m.content && <p className="break-words whitespace-pre-wrap">{m.content}</p>}
+        </ChatBubble>
       ))}
-      <li ref={bottom} />
-    </ul>
+    </ChatScroller>
   );
 }

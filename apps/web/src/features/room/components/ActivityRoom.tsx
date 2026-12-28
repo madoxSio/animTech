@@ -3,7 +3,9 @@
 import type { ChildOption, RoomMember } from '@animtech/shared';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Alert } from '@/components/ui/Alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { useUser } from '@/features/auth/context/user-context';
 import { EnrollmentPanel } from '@/features/enrollment/components/EnrollmentPanel';
 import { useEnrollment } from '@/features/enrollment/hooks/use-enrollment';
@@ -36,16 +38,16 @@ export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOp
 
   if (kicked || error === 'ROOM_BANNED') {
     return (
-      <div className="stack">
-        <Alert>
+      <Card className="mx-auto max-w-md items-center gap-4 p-8 text-center">
+        <p className="text-sm">
           {kicked
             ? `${kicked.by.displayName} t'a exclu(e) de ce salon${kicked.reason ? ` : ${kicked.reason}` : '.'}`
             : errorMessage('ROOM_BANNED')}
-        </Alert>
-        <Link href="/activities" className="link">
-          Revenir aux activités
-        </Link>
-      </div>
+        </p>
+        <Button asChild variant="outline">
+          <Link href="/activities">Revenir aux activités</Link>
+        </Button>
+      </Card>
     );
   }
 
@@ -63,24 +65,40 @@ export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOp
     ) : null;
 
   return (
-    <div className="stack">
-      {error && <Alert>{errorMessage(error)}</Alert>}
-      <RecoveryNotice recovery={recovered} />
-      <MemberList members={members} action={kickAction} />
-      {moderationError && <Alert>{moderationError}</Alert>}
-      {isDirection && (
-        <BannedList banned={moderation.banned} onUnban={(id) => void moderate(() => moderation.unban(id))} />
-      )}
-      <EnrollmentPanel enrollment={enrollment} childOptions={childOptions} />
-      <MessageList messages={messages} currentUserId={user.id} />
-      <TypingIndicator typists={typing.typists.filter((t) => members.some((m) => m.id === t.id))} />
-      <MessageForm
-        onSend={send}
-        onSendImage={sendImage}
-        onTyping={typing.startTyping}
-        onStopTyping={typing.stopTyping}
-        disabled={!online}
-      />
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <Card className="flex h-[65dvh] gap-0 py-0 lg:h-[calc(100dvh-12rem)]">
+        {error && (
+          <Alert variant="destructive" className="m-3 w-auto">
+            <AlertDescription>{errorMessage(error)}</AlertDescription>
+          </Alert>
+        )}
+        <RecoveryNotice recovery={recovered} />
+        <MessageList messages={messages} currentUserId={user.id} />
+        <TypingIndicator typists={typing.typists.filter((t) => members.some((m) => m.id === t.id))} />
+        <MessageForm
+          onSend={send}
+          onSendImage={sendImage}
+          onTyping={typing.startTyping}
+          onStopTyping={typing.stopTyping}
+          disabled={!online}
+        />
+      </Card>
+
+      <div className="space-y-4">
+        <EnrollmentPanel enrollment={enrollment} childOptions={childOptions} />
+        <MemberList members={members} action={kickAction} />
+        {moderationError && (
+          <Alert variant="destructive">
+            <AlertDescription>{moderationError}</AlertDescription>
+          </Alert>
+        )}
+        {isDirection && (
+          <BannedList
+            banned={moderation.banned}
+            onUnban={(id) => void moderate(() => moderation.unban(id))}
+          />
+        )}
+      </div>
     </div>
   );
 }

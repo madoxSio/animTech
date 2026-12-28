@@ -1,4 +1,5 @@
 import type { ActivitySummary } from '@animtech/shared';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { ActivityCard } from '@/features/activities/components/ActivityCard';
 import { serverFetch } from '@/lib/api/server';
 
@@ -7,8 +8,11 @@ export default async function ActivitiesPage() {
 
   return (
     <>
-      <h2>Activités</h2>
-      <ul className="stack">
+      <PageHeader
+        title="Activités"
+        description="Chaque activité a son salon : discussion, présents et inscriptions en direct."
+      />
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {activities.map((a) => (
           <ActivityCard key={a.id} activity={a} />
         ))}

@@ -1,8 +1,11 @@
 'use client';
 
 import type { RoomMember } from '@animtech/shared';
+import { UserX } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 export function KickButton({
   member,
@@ -21,27 +24,38 @@ export function KickButton({
     setReason('');
   }
 
-  if (!open) {
-    return (
-      <Button variant="link" aria-label={`Exclure ${member.displayName}`} onClick={() => setOpen(true)}>
-        Exclure
-      </Button>
-    );
-  }
-
   return (
-    <form className="row kick-form" onSubmit={onSubmit} aria-label={`Exclure ${member.displayName}`}>
-      <input
-        aria-label="Motif"
-        placeholder="Motif (facultatif)"
-        value={reason}
-        maxLength={200}
-        onChange={(e) => setReason(e.target.value)}
-      />
-      <Button type="submit">Confirmer</Button>
-      <Button variant="link" onClick={() => setOpen(false)}>
-        Annuler
-      </Button>
-    </form>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="text-muted-foreground hover:text-destructive"
+          aria-label={`Exclure ${member.displayName}`}
+        >
+          <UserX />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-72">
+        <form className="space-y-3" onSubmit={onSubmit} aria-label={`Exclure ${member.displayName}`}>
+          <p className="text-sm font-medium">Exclure {member.displayName} du salon ?</p>
+          <Input
+            aria-label="Motif"
+            placeholder="Motif (facultatif)"
+            value={reason}
+            maxLength={200}
+            onChange={(e) => setReason(e.target.value)}
+          />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
+              Annuler
+            </Button>
+            <Button type="submit" variant="destructive" size="sm">
+              Confirmer
+            </Button>
+          </div>
+        </form>
+      </PopoverContent>
+    </Popover>
   );
 }
