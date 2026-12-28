@@ -77,12 +77,12 @@ make up && make e2e             # tests de bout en bout (2 navigateurs)
 
 ## Fixtures et comptes de test
 
-Les fixtures (4 comptes, 16 jeunes fictifs, 5 activités) sont **chargées automatiquement** au premier démarrage, quand la base est vide (`SEED_ON_START=true`).
+Les fixtures (4 comptes, 21 jeunes fictifs, 5 activités) sont **chargées automatiquement** au premier démarrage, quand la base est vide (`SEED_ON_START=true`). Les dates des activités et les âges des jeunes sont calculés à partir du jour du chargement : relance `make seed` avant une démo pour repartir sur des activités à venir.
 
 Pour remettre la base à zéro avec les fixtures :
 
 ```bash
-docker compose exec api node dist/seed.js
+make seed        # ou : docker compose exec api node dist/seed.js
 ```
 
 Hors Docker : `npm run seed -w @animtech/api`.
@@ -95,6 +95,24 @@ Hors Docker : `npm run seed -w @animtech/api`.
 | user (animateur)  | `ines@animtech.test`      | `Animateur123!` |
 
 Toutes les données sont fictives : aucun prénom, date de naissance ou donnée de santé réelle.
+
+### Ouvrir deux comptes en même temps
+
+Les fenêtres d'un même navigateur partagent leurs cookies, donc la même session. Pour avoir Léa et Karim côte à côte :
+
+- Léa sur <http://localhost:8080> et Karim sur <http://127.0.0.1:8080> (les cookies sont rangés par nom d'hôte) ;
+- ou une fenêtre normale et une fenêtre privée ;
+- ou deux navigateurs différents.
+
+### Scénarios de démo prévus dans les fixtures
+
+| Activité                | À faire                                                    | Résultat attendu                                                       |
+| ----------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Piscine                 | inscrire Aya                                               | accepté, vu en direct par le salon                                     |
+| Piscine                 | inscrire Lina                                              | refus : déjà inscrite sur l'accrobranche au même moment                |
+| Atelier cuisine         | inscrire un jeune (1 place restante), à deux en même temps | un seul accepté, l'autre reçoit « Complet »                            |
+| Éveil musical (3-5 ans) | inscrire Ismaël                                            | refus : taux d'encadrement dépassé (1 animateur pour 8 moins de 6 ans) |
+| Sortie cinéma           | —                                                          | inscriptions closes, pas de formulaire                                 |
 
 ## Site déployé
 
