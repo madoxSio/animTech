@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/Button';
 import { http } from '@/lib/api/client';
 import { closeSocket } from '@/lib/realtime/socket';
 
@@ -15,8 +16,8 @@ export function LogoutButton() {
   }
 
   return (
-    <button className="link" onClick={() => void logout()}>
+    <Button variant="link" onClick={() => void logout()}>
       Déconnexion
-    </button>
+    </Button>
   );
 }

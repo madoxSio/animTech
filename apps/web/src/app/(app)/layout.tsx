@@ -1,9 +1,8 @@
 import type { AuthUser } from '@animtech/shared';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { LogoutButton } from '@/features/auth/LogoutButton';
-import { UserProvider } from '@/features/auth/user-context';
+import { AppHeader } from '@/components/layout/AppHeader';
+import { UserProvider } from '@/features/auth/context/user-context';
 import { ApiError, serverFetch } from '@/lib/api/server';
 
 async function currentUser(): Promise<AuthUser> {
@@ -21,15 +20,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <UserProvider user={user}>
       <div className="layout">
-        <header className="row">
-          <Link href="/activities">
-            <strong>animTech</strong>
-          </Link>
-          <span className="muted">
-            {user.displayName} · {user.role}
-          </span>
-          <LogoutButton />
-        </header>
+        <AppHeader user={user} />
         <main>{children}</main>
       </div>
     </UserProvider>

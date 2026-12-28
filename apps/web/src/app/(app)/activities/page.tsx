@@ -1,5 +1,5 @@
 import type { ActivitySummary } from '@animtech/shared';
-import { ActivityCard } from '@/features/activities/ActivityCard';
+import { ActivityCard } from '@/features/activities/components/ActivityCard';
 import { serverFetch } from '@/lib/api/server';
 
 export default async function ActivitiesPage() {

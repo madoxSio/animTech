@@ -1,13 +1,22 @@
 'use client';
 
-import type { ChatMessage, RoomMember } from '@animtech/shared';
-import { useCallback, useEffect, useState } from 'react';
+import type { ChatMessage, RoomMember, RoomSnapshot } from '@animtech/shared';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import { ACK_TIMEOUT_MS, settle } from '@/lib/realtime/emit';
 import { getSocket } from '@/lib/realtime/socket';
 
-export function useRoom(roomId: string) {
+const appendUnique = (list: ChatMessage[], message: ChatMessage) =>
+  list.some((m) => m.id === message.id) ? list : [...list, message];
+
+const merge = (current: ChatMessage[], history: ChatMessage[]) =>
+  [...history.reduce(appendUnique, current)].sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+
+export function useRoom(roomId: string, onJoined?: (snapshot: RoomSnapshot) => void) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [members, setMembers] = useState<RoomMember[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  const joined = useEffectEvent((snapshot: RoomSnapshot) => onJoined?.(snapshot));
 
   useEffect(() => {
     const socket = getSocket();
@@ -15,12 +24,13 @@ export function useRoom(roomId: string) {
       socket.emit('room:join', { roomId }, (res) => {
         if (!res.ok) return setError(res.error);
         setError(null);
-        setMessages(res.data.history);
+        setMessages((prev) => merge(prev, res.data.history));
         setMembers(res.data.members);
+        joined(res.data);
       });
 
     const onMessage = (message: ChatMessage) => {
-      if (message.roomId === roomId) setMessages((prev) => [...prev, message]);
+      if (message.roomId === roomId) setMessages((prev) => appendUnique(prev, message));
     };
     const onPresence = (payload: { roomId: string; members: RoomMember[] }) => {
       if (payload.roomId === roomId) setMembers(payload.members);
@@ -41,14 +51,14 @@ export function useRoom(roomId: string) {
   }, [roomId]);
 
   const send = useCallback(
-    (content: string) =>
-      new Promise<void>((resolve, reject) => {
-        getSocket().emit('room:message', { roomId, content }, (res) => {
-          if (!res.ok) return reject(new Error(res.error));
-          setMessages((prev) => [...prev, res.data]);
-          resolve();
-        });
-      }),
+    async (content: string) => {
+      const message = await new Promise<ChatMessage>((resolve, reject) =>
+        getSocket()
+          .timeout(ACK_TIMEOUT_MS)
+          .emit('room:message', { roomId, content }, settle(resolve, reject)),
+      );
+      setMessages((prev) => appendUnique(prev, message));
+    },
     [roomId],
   );
 

@@ -3,6 +3,10 @@
 import type { AuthUser } from '@animtech/shared';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Field } from '@/components/ui/Field';
 import { HttpError, http } from '@/lib/api/client';
 
 export function LoginForm() {
@@ -29,32 +33,30 @@ export function LoginForm() {
   }
 
   return (
-    <form className="card stack" onSubmit={onSubmit}>
-      <h1>animTech</h1>
-      <label>
-        Email
-        <input
+    <Card>
+      <form className="stack" onSubmit={onSubmit}>
+        <h1>animTech</h1>
+        <Field
+          label="Email"
           type="email"
           autoComplete="username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-      </label>
-      <label>
-        Mot de passe
-        <input
+        <Field
+          label="Mot de passe"
           type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-      </label>
-      {error && <p className="error">{error}</p>}
-      <button type="submit" disabled={pending}>
-        {pending ? 'Connexion…' : 'Se connecter'}
-      </button>
-    </form>
+        {error && <Alert>{error}</Alert>}
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Connexion…' : 'Se connecter'}
+        </Button>
+      </form>
+    </Card>
   );
 }
