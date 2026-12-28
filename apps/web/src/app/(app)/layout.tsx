@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AppHeader } from '@/components/layout/AppHeader';
+import { ConnectionBanner } from '@/components/layout/ConnectionBanner';
 import { UserProvider } from '@/features/auth/context/user-context';
 import { NotificationToast } from '@/features/notifications/components/NotificationToast';
 import { NotificationsProvider } from '@/features/notifications/context/notifications-context';
@@ -13,6 +14,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <NotificationsProvider>
         <div className="layout">
           <AppHeader user={user} />
+          <ConnectionBanner />
           <main>{children}</main>
         </div>
         <NotificationToast />

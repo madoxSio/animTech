@@ -271,3 +271,21 @@ textarea {
   margin: 0;
   font-style: italic;
 }
+
+.banner {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.banner-offline {
+  background: #fff4e5;
+  color: #8a4b00;
+  border: 1px solid #f5c27a;
+}
+
+.banner-online {
+  background: #e8f6ee;
+  color: #1d6b3f;
+  border: 1px solid #9fd8b6;
+}

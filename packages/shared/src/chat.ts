@@ -42,7 +42,7 @@ export interface RoomTyping {
 export type Ack<T> = { ok: true; data: T } | { ok: false; error: string };
 
 export interface ClientToServerEvents {
-  'room:join': (payload: { roomId: string }, ack: (res: Ack<RoomSnapshot>) => void) => void;
+  'room:join': (payload: { roomId: string; since?: string }, ack: (res: Ack<RoomSnapshot>) => void) => void;
   'room:leave': (payload: { roomId: string }) => void;
   'room:typing': (payload: { roomId: string; typing: boolean }) => void;
   'room:message': (

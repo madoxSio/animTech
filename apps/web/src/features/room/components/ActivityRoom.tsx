@@ -11,11 +11,13 @@ import { BannedList } from '@/features/moderation/components/BannedList';
 import { KickButton } from '@/features/moderation/components/KickButton';
 import { useModeration } from '@/features/moderation/hooks/use-moderation';
 import { SocketError, errorMessage } from '@/lib/realtime/errors';
+import { useConnectionStatus } from '@/lib/realtime/use-connection-status';
 import { useRoom } from '../hooks/use-room';
 import { useTyping } from '../hooks/use-typing';
 import { MemberList } from './MemberList';
 import { MessageForm } from './MessageForm';
 import { MessageList } from './MessageList';
+import { RecoveryNotice } from './RecoveryNotice';
 import { TypingIndicator } from './TypingIndicator';
 
 export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOptions: ChildOption[] }) {
@@ -24,11 +26,12 @@ export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOp
   const moderation = useModeration(roomId);
   const { sync: syncRoster } = enrollment;
   const { sync: syncBanned } = moderation;
-  const { messages, members, error, kicked, send } = useRoom(roomId, (snapshot) => {
+  const { messages, members, error, kicked, recovered, send } = useRoom(roomId, (snapshot) => {
     syncRoster(snapshot.roster);
     syncBanned(snapshot.banned);
   });
   const typing = useTyping(roomId, user.id);
+  const online = useConnectionStatus() === 'online';
   const [moderationError, setModerationError] = useState<string | null>(null);
 
   if (kicked || error === 'ROOM_BANNED') {
@@ -62,6 +65,7 @@ export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOp
   return (
     <div className="stack">
       {error && <Alert>{errorMessage(error)}</Alert>}
+      <RecoveryNotice recovery={recovered} />
       <MemberList members={members} action={kickAction} />
       {moderationError && <Alert>{moderationError}</Alert>}
       {isDirection && (
@@ -70,7 +74,12 @@ export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOp
       <EnrollmentPanel enrollment={enrollment} childOptions={childOptions} />
       <MessageList messages={messages} currentUserId={user.id} />
       <TypingIndicator typists={typing.typists.filter((t) => members.some((m) => m.id === t.id))} />
-      <MessageForm onSend={send} onTyping={typing.startTyping} onStopTyping={typing.stopTyping} />
+      <MessageForm
+        onSend={send}
+        onTyping={typing.startTyping}
+        onStopTyping={typing.stopTyping}
+        disabled={!online}
+      />
     </div>
   );
 }

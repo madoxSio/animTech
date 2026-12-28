@@ -7,6 +7,12 @@ import type { Guard } from './guard.js';
 import { toChatMessage, toRoomMember, toRoster } from './presenters.js';
 import type { AppServer, AppSocket } from './socket-server.js';
 
+const parseDate = (value: unknown): Date | undefined => {
+  if (typeof value !== 'string') return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+};
+
 export interface ChatDeps {
   joinRoom: JoinRoom;
   leaveRoom: LeaveRoom;
@@ -23,7 +29,7 @@ export function registerChatHandlers(io: AppServer, socket: AppSocket, guard: Gu
     await deps.reportRoomActivity.execute({ kind: 'presence', activityId: roomId });
   };
 
-  socket.on('room:join', ({ roomId }, ack) =>
+  socket.on('room:join', ({ roomId, since }, ack) =>
     guard(async () => {
       if (!isUuid(roomId)) return ack({ ok: false, error: 'ROOM_NOT_FOUND' });
       if (socket.rooms.has(roomId)) {
@@ -32,7 +38,7 @@ export function registerChatHandlers(io: AppServer, socket: AppSocket, guard: Gu
       }
 
       await socket.join(roomId);
-      const result = await deps.joinRoom.execute(user, roomId);
+      const result = await deps.joinRoom.execute(user, roomId, parseDate(since));
       if (!result.ok) {
         await socket.leave(roomId);
         return ack({ ok: false, error: result.error });

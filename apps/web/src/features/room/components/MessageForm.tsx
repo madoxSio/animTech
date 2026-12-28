@@ -9,9 +9,10 @@ interface MessageFormProps {
   onSend: (content: string) => Promise<void>;
   onTyping?: () => void;
   onStopTyping?: () => void;
+  disabled?: boolean;
 }
 
-export function MessageForm({ onSend, onTyping, onStopTyping }: MessageFormProps) {
+export function MessageForm({ onSend, onTyping, onStopTyping, disabled = false }: MessageFormProps) {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -32,7 +33,7 @@ export function MessageForm({ onSend, onTyping, onStopTyping }: MessageFormProps
       <form className="row" onSubmit={onSubmit}>
         <input
           aria-label="Message"
-          placeholder="Écrire un message…"
+          placeholder={disabled ? 'Hors ligne : reconnexion en cours…' : 'Écrire un message…'}
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
@@ -42,7 +43,9 @@ export function MessageForm({ onSend, onTyping, onStopTyping }: MessageFormProps
           onBlur={onStopTyping}
           style={{ flex: 1 }}
         />
-        <Button type="submit">Envoyer</Button>
+        <Button type="submit" disabled={disabled}>
+          Envoyer
+        </Button>
       </form>
       {error && <Alert>{error}</Alert>}
     </>
