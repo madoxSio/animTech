@@ -18,6 +18,7 @@ const MESSAGES: Record<string, string> = {
   CANNOT_KICK_SELF: 'Tu ne peux pas t’exclure toi-même.',
   CANNOT_KICK_DIRECTION: 'On ne peut pas exclure un membre de la direction.',
   USER_NOT_FOUND: 'Utilisateur introuvable.',
+  CANNOT_MESSAGE_SELF: 'Tu ne peux pas t’écrire à toi-même.',
   IMAGE_EMPTY: 'Cette image est vide.',
   IMAGE_TOO_LARGE: 'Image trop lourde : 1 Mo maximum.',
   IMAGE_TYPE_NOT_ALLOWED: 'Format refusé : PNG, JPEG, WebP ou GIF uniquement.',

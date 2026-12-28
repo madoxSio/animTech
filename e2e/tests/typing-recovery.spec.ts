@@ -14,7 +14,7 @@ test("l'indicateur « en train d'écrire » apparaît puis disparaît à l'envoi
   await expect(lea.getByTestId('typing')).toHaveText('Karim est en train d’écrire…');
   await expect(karim.getByTestId('typing')).toHaveText('');
 
-  await karim.getByRole('button', { name: 'Envoyer' }).click();
+  await karim.getByRole('button', { name: 'Envoyer', exact: true }).click();
   await expect(messages(lea)).toContainText('On part à 14h');
   await expect(lea.getByTestId('typing')).toHaveText('');
 });
@@ -30,7 +30,7 @@ test('après une coupure réseau, les messages manqués sont rattrapés', async 
   const stamp = Date.now();
   await network.cut();
   await expect(karim.getByText('Connexion perdue. Reconnexion automatique en cours…')).toBeVisible();
-  await expect(karim.getByRole('button', { name: 'Envoyer' })).toBeDisabled();
+  await expect(karim.getByRole('button', { name: 'Envoyer', exact: true })).toBeDisabled();
   await expect(members(lea)).not.toContainText('Karim');
 
   for (const n of [1, 2]) {

@@ -3,15 +3,10 @@
 import type { ChatMessage, RoomKicked, RoomMember, RoomSnapshot } from '@animtech/shared';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ACK_TIMEOUT_MS, settle } from '@/lib/realtime/emit';
+import { appendUnique, mergeById } from '@/lib/realtime/merge';
 import { getSocket } from '@/lib/realtime/socket';
 
 const UPLOAD_TIMEOUT_MS = 15_000;
-
-const appendUnique = (list: ChatMessage[], message: ChatMessage) =>
-  list.some((m) => m.id === message.id) ? list : [...list, message];
-
-const merge = (current: ChatMessage[], history: ChatMessage[]) =>
-  [...history.reduce(appendUnique, current)].sort((a, b) => a.sentAt.localeCompare(b.sentAt));
 
 export interface Recovery {
   count: number;
@@ -44,7 +39,7 @@ export function useRoom(roomId: string, onJoined?: (snapshot: RoomSnapshot) => v
           const count = res.data.history.filter((m) => !known.has(m.id)).length;
           setRecovered({ count, at: Date.now() });
         }
-        setMessages((prev) => merge(prev, res.data.history));
+        setMessages((prev) => mergeById(prev, res.data.history));
         setMembers(res.data.members);
         joined(res.data);
       });

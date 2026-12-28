@@ -71,7 +71,7 @@ export function MessageForm({
             else onStopTyping?.();
           }}
           onBlur={onStopTyping}
-          style={{ flex: 1 }}
+          style={{ flex: 1, minWidth: 0 }}
         />
         {onSendImage && (
           <>

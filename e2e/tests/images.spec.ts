@@ -38,12 +38,10 @@ test('le serveur refuse un faux PNG même si le navigateur le laisse passer', as
   const lea = await openAs(ACCOUNTS.lea);
   await joinRoom(lea, ROOM);
 
-  await lea
-    .getByLabel('Photo à envoyer')
-    .setInputFiles({
-      name: 'faux.png',
-      mimeType: 'image/png',
-      buffer: Buffer.from('<svg onload="x"></svg>'),
-    });
+  await lea.getByLabel('Photo à envoyer').setInputFiles({
+    name: 'faux.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('<svg onload="x"></svg>'),
+  });
   await expect(lea.getByText('Format refusé : PNG, JPEG, WebP ou GIF uniquement.')).toBeVisible();
 });

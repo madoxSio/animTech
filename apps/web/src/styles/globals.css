@@ -297,3 +297,16 @@ textarea {
   border-radius: 8px;
   margin-top: 0.25rem;
 }
+
+.toast-dm {
+  bottom: 84px;
+}
+
+.nav .count,
+.contacts .count {
+  background: var(--danger);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 0.8rem;
+}

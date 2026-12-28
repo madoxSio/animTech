@@ -38,11 +38,11 @@ export async function joinRoom(page: Page, title: string): Promise<void> {
 }
 
 export const members = (page: Page) => page.getByLabel('Membres en ligne');
-export const messages = (page: Page) => page.getByLabel('Messages');
+export const messages = (page: Page) => page.getByRole('list', { name: 'Messages', exact: true });
 
 export async function say(page: Page, text: string): Promise<void> {
   await page.getByLabel('Message', { exact: true }).fill(text);
-  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await page.getByRole('button', { name: 'Envoyer', exact: true }).click();
 }
 
 export const enrolled = (page: Page) => page.getByLabel('Jeunes inscrits');
