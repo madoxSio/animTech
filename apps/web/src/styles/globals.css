@@ -265,3 +265,9 @@ textarea {
   flex: 1;
   min-width: 140px;
 }
+
+.typing {
+  min-height: 1.4em;
+  margin: 0;
+  font-style: italic;
+}

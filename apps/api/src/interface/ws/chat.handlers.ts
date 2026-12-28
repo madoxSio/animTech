@@ -84,9 +84,16 @@ export function registerChatHandlers(io: AppServer, socket: AppSocket, guard: Gu
     }, ack),
   );
 
+  socket.on('room:typing', ({ roomId, typing }) => {
+    if (!socket.rooms.has(roomId)) return;
+    socket.volatile
+      .to(roomId)
+      .emit('room:typing', { roomId, user: toRoomMember(user), typing: typing === true });
+  });
+
   socket.on('disconnecting', () => {
     for (const roomId of socket.rooms) {
-      if (roomId !== socket.id) guard(() => leave(roomId));
+      if (isUuid(roomId)) guard(() => leave(roomId));
     }
   });
 }

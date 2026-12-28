@@ -33,11 +33,18 @@ export interface RoomKicked {
   reason: string | null;
 }
 
+export interface RoomTyping {
+  roomId: string;
+  user: RoomMember;
+  typing: boolean;
+}
+
 export type Ack<T> = { ok: true; data: T } | { ok: false; error: string };
 
 export interface ClientToServerEvents {
   'room:join': (payload: { roomId: string }, ack: (res: Ack<RoomSnapshot>) => void) => void;
   'room:leave': (payload: { roomId: string }) => void;
+  'room:typing': (payload: { roomId: string; typing: boolean }) => void;
   'room:message': (
     payload: { roomId: string; content: string },
     ack: (res: Ack<ChatMessage>) => void,
@@ -54,6 +61,7 @@ export interface ClientToServerEvents {
 export interface ServerToClientEvents {
   'room:message': (message: ChatMessage) => void;
   'room:presence': (payload: { roomId: string; members: RoomMember[] }) => void;
+  'room:typing': (payload: RoomTyping) => void;
   'enrollment:changed': (payload: EnrollmentChange) => void;
   'room:kicked': (payload: RoomKicked) => void;
 }

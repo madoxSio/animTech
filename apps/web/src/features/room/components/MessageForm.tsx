@@ -5,7 +5,13 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { SocketError, errorMessage } from '@/lib/realtime/errors';
 
-export function MessageForm({ onSend }: { onSend: (content: string) => Promise<void> }) {
+interface MessageFormProps {
+  onSend: (content: string) => Promise<void>;
+  onTyping?: () => void;
+  onStopTyping?: () => void;
+}
+
+export function MessageForm({ onSend, onTyping, onStopTyping }: MessageFormProps) {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -13,6 +19,7 @@ export function MessageForm({ onSend }: { onSend: (content: string) => Promise<v
     e.preventDefault();
     try {
       await onSend(draft);
+      onStopTyping?.();
       setDraft('');
       setError(null);
     } catch (err) {
@@ -27,7 +34,12 @@ export function MessageForm({ onSend }: { onSend: (content: string) => Promise<v
           aria-label="Message"
           placeholder="Écrire un message…"
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            if (e.target.value.trim()) onTyping?.();
+            else onStopTyping?.();
+          }}
+          onBlur={onStopTyping}
           style={{ flex: 1 }}
         />
         <Button type="submit">Envoyer</Button>

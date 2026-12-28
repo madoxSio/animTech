@@ -12,9 +12,11 @@ import { KickButton } from '@/features/moderation/components/KickButton';
 import { useModeration } from '@/features/moderation/hooks/use-moderation';
 import { SocketError, errorMessage } from '@/lib/realtime/errors';
 import { useRoom } from '../hooks/use-room';
+import { useTyping } from '../hooks/use-typing';
 import { MemberList } from './MemberList';
 import { MessageForm } from './MessageForm';
 import { MessageList } from './MessageList';
+import { TypingIndicator } from './TypingIndicator';
 
 export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOptions: ChildOption[] }) {
   const user = useUser();
@@ -26,6 +28,7 @@ export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOp
     syncRoster(snapshot.roster);
     syncBanned(snapshot.banned);
   });
+  const typing = useTyping(roomId, user.id);
   const [moderationError, setModerationError] = useState<string | null>(null);
 
   if (kicked || error === 'ROOM_BANNED') {
@@ -66,7 +69,8 @@ export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOp
       )}
       <EnrollmentPanel enrollment={enrollment} childOptions={childOptions} />
       <MessageList messages={messages} currentUserId={user.id} />
-      <MessageForm onSend={send} />
+      <TypingIndicator typists={typing.typists.filter((t) => members.some((m) => m.id === t.id))} />
+      <MessageForm onSend={send} onTyping={typing.startTyping} onStopTyping={typing.stopTyping} />
     </div>
   );
 }
