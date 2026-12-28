@@ -1,6 +1,7 @@
 import cookie from '@fastify/cookie';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { Authenticate } from '../../application/use-cases/authenticate.js';
+import type { GetActivity } from '../../application/use-cases/get-activity.js';
 import type { GetHealth } from '../../application/use-cases/get-health.js';
 import type { ListActivities } from '../../application/use-cases/list-activities.js';
 import type { Login } from '../../application/use-cases/login.js';
@@ -16,6 +17,7 @@ export interface HttpDeps {
   login: Login;
   authenticate: Authenticate;
   listActivities: ListActivities;
+  getActivity: GetActivity;
 }
 
 export function buildHttpServer(deps: HttpDeps): FastifyInstance {

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Authenticate } from './application/use-cases/authenticate.js';
+import { GetActivity } from './application/use-cases/get-activity.js';
 import { GetHealth } from './application/use-cases/get-health.js';
 import { JoinRoom } from './application/use-cases/join-room.js';
 import { LeaveRoom } from './application/use-cases/leave-room.js';
@@ -52,6 +53,7 @@ async function main(): Promise<void> {
     login: new Login(users, hasher, tokens),
     authenticate,
     listActivities: new ListActivities(activities),
+    getActivity: new GetActivity(activities),
   });
   if (applied.length > 0) app.log.info({ applied }, 'migrations appliquées');
   if (seeded) app.log.info('base vide : fixtures chargées');
