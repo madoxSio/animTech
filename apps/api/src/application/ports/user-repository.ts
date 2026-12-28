@@ -8,5 +8,6 @@ export interface UserCredentials {
 export interface UserRepository {
   findById(id: string): Promise<User | null>;
   findByIds(ids: readonly string[]): Promise<User[]>;
+  listIds(): Promise<string[]>;
   findCredentialsByEmail(email: string): Promise<UserCredentials | null>;
 }

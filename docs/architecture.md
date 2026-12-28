@@ -52,15 +52,20 @@ main.ts connaît tout le monde
 - Cette règle est **vérifiée par ESLint** (`no-restricted-imports` dans `eslint.config.js`) : la CI casse si elle est violée.
 - Conséquence : les cas d'usage se testent avec de faux adapters, sans base ni réseau.
 
-## Où ira le temps réel
+## Le temps réel
 
-| Canal                 | Couche                                                             | Rôle                                                                |
-| --------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| WebSocket (socket.io) | `interface/ws`                                                     | traduit un événement entrant en appel de cas d'usage, renvoie l'ack |
-| SSE                   | `interface/sse`                                                    | ouvre un flux par utilisateur et y écrit les événements             |
-| Event bus             | port dans `application/ports`, adapter Redis dans `infrastructure` | le cas d'usage publie, les interfaces WS/SSE diffusent              |
+| Canal                   | Couche                                                                                   | Rôle                                                                                                         |
+| ----------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| WebSocket (socket.io)   | `interface/ws`                                                                           | salons : chat, présence, inscriptions. Traduit un événement en cas d'usage, renvoie l'ack, diffuse à la room |
+| SSE                     | `interface/sse`                                                                          | un flux par onglet (`GET /api/events`) : actualités, notifications, tableau de bord                          |
+| Bus d'événements        | port `application/ports/event-bus.ts`, adapter `infrastructure/redis/redis-event-bus.ts` | les cas d'usage publient, le relais SSE distribue aux bons flux                                              |
+| Adapter Redis socket.io | `interface/ws/socket-server.ts`                                                          | une diffusion `socket.to(room)` atteint les sockets des autres instances                                     |
 
-Redis pub/sub permet de lancer plusieurs instances de l'API : un événement publié sur une instance atteint les clients connectés aux autres.
+```
+Cas d'usage ──publish──► EventBus (Redis pub/sub) ──► chaque instance API ──► SseHub ──► flux SSE des bons utilisateurs
+```
+
+Grâce à Redis (pub/sub pour le SSE, adapter pour socket.io, présence dans un hash), on peut lancer **plusieurs instances de l'API** derrière Traefik : un événement né sur une instance atteint les clients connectés aux autres.
 
 Chaque fichier expliqué : [arborescence commentée](arborescence.md).
 
@@ -72,3 +77,4 @@ Pour comprendre les couches pas à pas : [La clean architecture, de A à Z](clea
 2. [Domaine, persistance, authentification, fixtures](etapes/02-domaine-auth.md)
 3. [Salon WebSocket, Next.js, Traefik, tests e2e](etapes/03-salon.md)
 4. [Inscription d'un jeune en direct](etapes/04-inscription.md)
+5. [SSE : actualités, notifications, tableau de bord](etapes/05-sse.md)

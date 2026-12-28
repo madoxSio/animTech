@@ -35,4 +35,12 @@ export class PgMessageRepository implements MessageRepository {
     );
     return rows.map(toMessage).reverse();
   }
+
+  async countByRoomSince(since: Date): Promise<Map<string, number>> {
+    const { rows } = await this.pool.query<{ room_id: string; count: string }>(
+      'SELECT room_id, count(*) FROM messages WHERE sent_at >= $1 GROUP BY room_id',
+      [since],
+    );
+    return new Map(rows.map((r) => [r.room_id, Number(r.count)]));
+  }
 }

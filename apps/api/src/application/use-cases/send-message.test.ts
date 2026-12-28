@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { InMemoryPresenceStore } from '../../testing/in-memory-presence-store.js';
 import type { Message } from '../../domain/chat/message.js';
 import type { User } from '../../domain/user/user.js';
 import type { MessageRepository } from '../ports/message-repository.js';
-import type { PresenceStore } from '../ports/presence-store.js';
 import { SendMessage } from './send-message.js';
 
 const lea: User = { id: 'u1', email: 'lea@animtech.test', displayName: 'Léa', role: 'animateur' };
@@ -14,12 +14,9 @@ function setup(memberIds: string[]) {
       saved.push(m);
     },
     listRecent: async () => [],
+    countByRoomSince: async () => new Map(),
   };
-  const presence: PresenceStore = {
-    join: async () => {},
-    leave: async () => {},
-    members: async () => memberIds,
-  };
+  const presence = new InMemoryPresenceStore({ r1: memberIds });
   const now = new Date('2027-03-06T08:00:00Z');
   const useCase = new SendMessage(
     messages,

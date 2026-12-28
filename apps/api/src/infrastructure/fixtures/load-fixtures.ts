@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
-import { ageAt } from '../../domain/child/child.js';
 import type { PasswordHasher } from '../../application/ports/password-hasher.js';
-import { TEST_PASSWORDS, activities, children, users } from './data.js';
+import { ageAt } from '../../domain/child/child.js';
+import { TEST_PASSWORDS, activities, children, news, users } from './data.js';
 
 export async function isDatabaseEmpty(pool: pg.Pool): Promise<boolean> {
   const { rows } = await pool.query<{ count: string }>('SELECT count(*) FROM users');
@@ -49,6 +50,13 @@ export async function loadFixtures(pool: pg.Pool, hasher: PasswordHasher): Promi
           [rows[0]!.id, child.id, age, enrolledBy],
         );
       }
+    }
+
+    for (const n of news()) {
+      await client.query(
+        'INSERT INTO news (id, title, body, author_id, published_at) VALUES ($1, $2, $3, $4, $5)',
+        [randomUUID(), n.title, n.body, userIds[0], n.publishedAt],
+      );
     }
 
     await client.query('COMMIT');
