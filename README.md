@@ -10,9 +10,9 @@ Projet final ESGI « Web en Temps Réel ». Les animateurs échangent en direct 
 
 ## Stack
 
-- **Monorepo npm workspaces** : `apps/api` (Node 22, Fastify), `apps/web` (React, Vite), `packages/shared` (types partagés front/back)
+- **Monorepo npm workspaces** : `apps/api` (Node 22, Fastify, socket.io), `apps/web` (Next.js 16, rendu serveur), `packages/shared` (types partagés front/back), `e2e` (tests Playwright)
 - **PostgreSQL 16** (données) et **Redis 7** (présence, pub/sub temps réel)
-- **nginx** sert le front et relaie `/api` vers l'API (une seule origine, WebSocket et SSE compris)
+- **Traefik** est le reverse proxy : `/api` vers l'API, le reste vers Next.js. Une seule origine pour HTTP, WebSocket et SSE.
 
 ## Lancer le projet en local
 
@@ -22,41 +22,47 @@ Prérequis : Docker et Docker Compose.
 git clone https://github.com/madoxSio/animTech.git
 cd animTech
 cp .env.example .env        # valeurs prêtes pour le local
-docker compose up --build -d
+docker compose up --build -d     # ou : make up
 ```
 
-Puis ouvrir <http://localhost:8080>. La page affiche l'état de l'API, de PostgreSQL et de Redis.
+Puis ouvrir <http://localhost:8080> et se connecter avec un compte de test (plus bas). Tableau de bord Traefik : <http://localhost:8081>.
+
+Raccourcis : `make up`, `make down`, `make logs s=api`, `make seed`, `make reset`, `make ci`, `make e2e`. `make` seul liste toutes les commandes.
 
 Vérifier l'API directement : `curl http://localhost:8080/api/health`.
 
 ### Variables d'environnement (`.env`)
 
-| Variable              | Rôle                                                                                                | Valeur locale                                          |
-| --------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `POSTGRES_USER`       | Utilisateur PostgreSQL créé au premier lancement                                                    | `animtech`                                             |
-| `POSTGRES_PASSWORD`   | Mot de passe de cet utilisateur                                                                     | `animtech`                                             |
-| `POSTGRES_DB`         | Nom de la base                                                                                      | `animtech`                                             |
-| `POSTGRES_PORT`       | Port de PostgreSQL exposé sur la machine                                                            | `5432`                                                 |
-| `REDIS_PORT`          | Port de Redis exposé sur la machine                                                                 | `6379`                                                 |
-| `DATABASE_URL`        | Connexion PostgreSQL quand l'API tourne hors Docker (dans Docker, `docker-compose.yml` la remplace) | `postgres://animtech:animtech@localhost:5432/animtech` |
-| `REDIS_URL`           | Connexion Redis hors Docker (idem)                                                                  | `redis://localhost:6379`                               |
-| `API_PORT`            | Port d'écoute de l'API                                                                              | `3000`                                                 |
-| `LOG_LEVEL`           | Niveau de logs de l'API                                                                             | `info`                                                 |
-| `JWT_SECRET`          | Clé de signature des sessions, 32 caractères minimum, à changer en production                       | `local-dev-secret-change-me-in-production-0123456789`  |
-| `SESSION_TTL_SECONDS` | Durée de validité d'une session                                                                     | `28800` (8 h)                                          |
-| `COOKIE_SECURE`       | Cookie de session envoyé seulement en HTTPS (`true` en production)                                  | `false`                                                |
-| `SEED_ON_START`       | Charge les fixtures au démarrage si la base est vide                                                | `true`                                                 |
-| `WEB_PORT`            | Port du site sur la machine                                                                         | `8080`                                                 |
+| Variable                 | Rôle                                                                                                | Valeur locale                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `POSTGRES_USER`          | Utilisateur PostgreSQL créé au premier lancement                                                    | `animtech`                                             |
+| `POSTGRES_PASSWORD`      | Mot de passe de cet utilisateur                                                                     | `animtech`                                             |
+| `POSTGRES_DB`            | Nom de la base                                                                                      | `animtech`                                             |
+| `POSTGRES_PORT`          | Port de PostgreSQL exposé sur la machine                                                            | `5432`                                                 |
+| `REDIS_PORT`             | Port de Redis exposé sur la machine                                                                 | `6379`                                                 |
+| `DATABASE_URL`           | Connexion PostgreSQL quand l'API tourne hors Docker (dans Docker, `docker-compose.yml` la remplace) | `postgres://animtech:animtech@localhost:5432/animtech` |
+| `REDIS_URL`              | Connexion Redis hors Docker (idem)                                                                  | `redis://localhost:6379`                               |
+| `API_PORT`               | Port d'écoute de l'API                                                                              | `3000`                                                 |
+| `LOG_LEVEL`              | Niveau de logs de l'API                                                                             | `info`                                                 |
+| `JWT_SECRET`             | Clé de signature des sessions, 32 caractères minimum, à changer en production                       | `local-dev-secret-change-me-in-production-0123456789`  |
+| `SESSION_TTL_SECONDS`    | Durée de validité d'une session                                                                     | `28800` (8 h)                                          |
+| `COOKIE_SECURE`          | Cookie de session envoyé seulement en HTTPS (`true` en production)                                  | `false`                                                |
+| `SEED_ON_START`          | Charge les fixtures au démarrage si la base est vide                                                | `true`                                                 |
+| `WEB_PORT`               | Port du site sur la machine                                                                         | `8080`                                                 |
+| `TRAEFIK_DASHBOARD_PORT` | Port du tableau de bord Traefik                                                                     | `8081`                                                 |
+| `API_INTERNAL_URL`       | Adresse de l'API pour le rendu serveur de Next.js hors Docker (dans Docker : `http://api:3000`)     | `http://localhost:3000`                                |
+| `NEXT_PUBLIC_SOCKET_URL` | Adresse du WebSocket pour `make dev-web` uniquement ; vide en Docker (même origine)                 | `http://localhost:3000`                                |
 
 ## Développer sans reconstruire les images
 
 ```bash
 npm install
 docker compose up -d db redis   # seulement la base et Redis
-npm run dev:api                 # API avec rechargement auto (port 3000)
-npm run dev:web                 # front Vite (http://localhost:5173)
+make dev-api                    # base + Redis en Docker, API en local (port 3000)
+make dev-web                    # front Next.js (http://localhost:3001)
 npm test                        # tests unitaires
 npm run typecheck               # vérification TypeScript
+make up && make e2e             # tests de bout en bout (2 navigateurs)
 ```
 
 ## Documentation

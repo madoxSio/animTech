@@ -109,7 +109,7 @@ Dans ce projet, la règle est **vérifiée par ESLint** (`no-restricted-imports`
 `GET /api/health`, étape par étape :
 
 ```
-1. Navigateur ──GET /api/health──► nginx ──► Fastify
+1. Navigateur ──GET /api/health──► Traefik ──► Fastify
 2. interface/http/routes/health.routes.ts
       reçoit la requête, appelle getHealth.execute()
 3. application/use-cases/get-health.ts
