@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { InMemoryPresenceStore } from '../../testing/in-memory-presence-store.js';
 import { Activity } from '../../domain/activity/activity.js';
 import type { Child } from '../../domain/child/child.js';
 import { TimeSlot } from '../../domain/shared/time-slot.js';
 import type { User } from '../../domain/user/user.js';
 import { InMemoryActivityRepository } from '../../testing/in-memory-activity-repository.js';
 import type { ChildRepository } from '../ports/child-repository.js';
-import type { PresenceStore } from '../ports/presence-store.js';
 import { EnrollChild } from './enroll-child.js';
 import { UnenrollChild } from './unenroll-child.js';
 
@@ -33,11 +33,7 @@ function setup(memberIds = ['u1']) {
     findById: async (id) => (id === lina.id ? lina : null),
     list: async () => [lina],
   };
-  const presence: PresenceStore = {
-    join: async () => {},
-    leave: async () => {},
-    members: async () => memberIds,
-  };
+  const presence = new InMemoryPresenceStore({ accro: memberIds, piscine: memberIds, zz: memberIds });
   return {
     activities,
     accro,
