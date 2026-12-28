@@ -54,12 +54,12 @@ main.ts connaît tout le monde
 
 ## Le temps réel
 
-| Canal                   | Couche                                                                                   | Rôle                                                                                                         |
-| ----------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| WebSocket (socket.io)   | `interface/ws`                                                                           | salons : chat, présence, inscriptions. Traduit un événement en cas d'usage, renvoie l'ack, diffuse à la room |
-| SSE                     | `interface/sse`                                                                          | un flux par onglet (`GET /api/events`) : actualités, notifications, tableau de bord                          |
-| Bus d'événements        | port `application/ports/event-bus.ts`, adapter `infrastructure/redis/redis-event-bus.ts` | les cas d'usage publient, le relais SSE distribue aux bons flux                                              |
-| Adapter Redis socket.io | `interface/ws/socket-server.ts`                                                          | une diffusion `socket.to(room)` atteint les sockets des autres instances                                     |
+| Canal                   | Couche                                                                                   | Rôle                                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| WebSocket (socket.io)   | `interface/ws`                                                                           | salons : chat, présence, inscriptions, modération. Traduit un événement en cas d'usage, renvoie l'ack, diffuse à la room |
+| SSE                     | `interface/sse`                                                                          | un flux par onglet (`GET /api/events`) : actualités, notifications, tableau de bord                                      |
+| Bus d'événements        | port `application/ports/event-bus.ts`, adapter `infrastructure/redis/redis-event-bus.ts` | les cas d'usage publient, le relais SSE distribue aux bons flux                                                          |
+| Adapter Redis socket.io | `interface/ws/socket-server.ts`                                                          | une diffusion `socket.to(room)` atteint les sockets des autres instances                                                 |
 
 ```
 Cas d'usage ──publish──► EventBus (Redis pub/sub) ──► chaque instance API ──► SseHub ──► flux SSE des bons utilisateurs
@@ -78,3 +78,4 @@ Pour comprendre les couches pas à pas : [La clean architecture, de A à Z](clea
 3. [Salon WebSocket, Next.js, Traefik, tests e2e](etapes/03-salon.md)
 4. [Inscription d'un jeune en direct](etapes/04-inscription.md)
 5. [SSE : actualités, notifications, tableau de bord](etapes/05-sse.md)
+6. [Modération : exclure un animateur d'un salon](etapes/06-moderation.md)
