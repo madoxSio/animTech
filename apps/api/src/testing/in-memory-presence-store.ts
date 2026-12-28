@@ -16,6 +16,10 @@ export class InMemoryPresenceStore implements PresenceStore {
     this.rooms.get(roomId)?.delete(userId);
   }
 
+  async removeAll(roomId: string, userId: string) {
+    this.rooms.get(roomId)?.delete(userId);
+  }
+
   async members(roomId: string) {
     return [...(this.rooms.get(roomId) ?? [])];
   }

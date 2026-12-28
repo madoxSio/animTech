@@ -6,6 +6,7 @@ import type { ActivityRepository } from '../ports/activity-repository.js';
 import type { FollowerRepository } from '../ports/follower-repository.js';
 import type { MessageRepository } from '../ports/message-repository.js';
 import type { PresenceStore } from '../ports/presence-store.js';
+import type { RoomBanRepository } from '../ports/room-ban-repository.js';
 import type { UserRepository } from '../ports/user-repository.js';
 
 export const HISTORY_SIZE = 50;
@@ -15,6 +16,7 @@ export interface RoomState {
   history: Message[];
   members: User[];
   authors: User[];
+  banned: User[];
 }
 
 export class JoinRoom {
@@ -24,11 +26,13 @@ export class JoinRoom {
     private readonly presence: PresenceStore,
     private readonly users: UserRepository,
     private readonly followers: FollowerRepository,
+    private readonly bans: RoomBanRepository,
   ) {}
 
-  async execute(user: User, roomId: string): Promise<Result<RoomState, 'ROOM_NOT_FOUND'>> {
+  async execute(user: User, roomId: string): Promise<Result<RoomState, 'ROOM_NOT_FOUND' | 'ROOM_BANNED'>> {
     const activity = await this.activities.findById(roomId);
     if (!activity) return fail('ROOM_NOT_FOUND');
+    if (await this.bans.isBanned(roomId, user.id)) return fail('ROOM_BANNED');
 
     await Promise.all([this.presence.join(roomId, user.id), this.followers.follow(roomId, user.id)]);
     const [history, memberIds] = await Promise.all([
@@ -40,6 +44,8 @@ export class JoinRoom {
       this.users.findByIds(memberIds),
       this.users.findByIds(authorIds),
     ]);
-    return ok({ activity, history, members, authors });
+    const banned =
+      user.role === 'direction' ? await this.users.findByIds(await this.bans.bannedUserIds(roomId)) : [];
+    return ok({ activity, history, members, authors, banned });
   }
 }
