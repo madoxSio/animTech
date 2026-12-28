@@ -11,6 +11,13 @@ export class PgFollowerRepository implements FollowerRepository {
     );
   }
 
+  async unfollow(activityId: string, userId: string): Promise<void> {
+    await this.pool.query('DELETE FROM room_followers WHERE activity_id = $1 AND user_id = $2', [
+      activityId,
+      userId,
+    ]);
+  }
+
   async followers(activityId: string): Promise<string[]> {
     const { rows } = await this.pool.query<{ user_id: string }>(
       'SELECT user_id FROM room_followers WHERE activity_id = $1',
