@@ -1,3 +1,4 @@
+import type { Contact, Conversation, DirectMessage } from './direct.js';
 import type { ActivityRoster, EnrollmentChange, EnrollmentPayload } from './enrollment.js';
 
 export interface ChatMessage {
@@ -56,6 +57,10 @@ export interface ClientToServerEvents {
   ) => void;
   'enrollment:add': (payload: EnrollmentPayload, ack: (res: Ack<EnrollmentChange>) => void) => void;
   'enrollment:remove': (payload: EnrollmentPayload, ack: (res: Ack<EnrollmentChange>) => void) => void;
+  'dm:contacts': (ack: (res: Ack<Contact[]>) => void) => void;
+  'dm:history': (payload: { withUserId: string }, ack: (res: Ack<Conversation>) => void) => void;
+  'dm:send': (payload: { toUserId: string; content: string }, ack: (res: Ack<DirectMessage>) => void) => void;
+  'dm:read': (payload: { withUserId: string }) => void;
   'moderation:kick': (payload: KickPayload, ack: (res: Ack<{ banned: RoomMember[] }>) => void) => void;
   'moderation:unban': (
     payload: { roomId: string; userId: string },
@@ -69,4 +74,6 @@ export interface ServerToClientEvents {
   'room:typing': (payload: RoomTyping) => void;
   'enrollment:changed': (payload: EnrollmentChange) => void;
   'room:kicked': (payload: RoomKicked) => void;
+  'dm:message': (message: DirectMessage) => void;
+  'dm:read': (payload: { withUserId: string }) => void;
 }

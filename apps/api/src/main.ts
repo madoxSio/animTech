@@ -16,6 +16,10 @@ import { MarkNotificationsRead } from './application/use-cases/mark-notification
 import { PublishNews } from './application/use-cases/publish-news.js';
 import { ReportRoomActivity } from './application/use-cases/report-room-activity.js';
 import { GetMessageImage } from './application/use-cases/get-message-image.js';
+import { GetConversation } from './application/use-cases/get-conversation.js';
+import { ListContacts } from './application/use-cases/list-contacts.js';
+import { MarkConversationRead } from './application/use-cases/mark-conversation-read.js';
+import { SendDirectMessage } from './application/use-cases/send-direct-message.js';
 import { SendImage } from './application/use-cases/send-image.js';
 import { SendMessage } from './application/use-cases/send-message.js';
 import { TrackConnection } from './application/use-cases/track-connection.js';
@@ -30,6 +34,7 @@ import { PgFollowerRepository } from './infrastructure/postgres/pg-follower-repo
 import { PgMessageRepository } from './infrastructure/postgres/pg-message-repository.js';
 import { PgNewsRepository } from './infrastructure/postgres/pg-news-repository.js';
 import { PgNotificationRepository } from './infrastructure/postgres/pg-notification-repository.js';
+import { PgDirectMessageRepository } from './infrastructure/postgres/pg-direct-message-repository.js';
 import { PgRoomBanRepository } from './infrastructure/postgres/pg-room-ban-repository.js';
 import { PgUserRepository } from './infrastructure/postgres/pg-user-repository.js';
 import { createPgPool } from './infrastructure/postgres/pool.js';
@@ -66,6 +71,7 @@ async function main(): Promise<void> {
   const notifications = new PgNotificationRepository(pool);
   const followers = new PgFollowerRepository(pool);
   const bans = new PgRoomBanRepository(pool);
+  const directMessages = new PgDirectMessageRepository(pool);
   const presence = new RedisPresenceStore(redis);
   const tokens = new JoseTokenService(env.JWT_SECRET, env.SESSION_TTL_SECONDS);
   const hasher = new ScryptPasswordHasher();
@@ -136,6 +142,10 @@ async function main(): Promise<void> {
       clock,
     ),
     unbanFromRoom: new UnbanFromRoom(bans, users),
+    listContacts: new ListContacts(users, directMessages),
+    getConversation: new GetConversation(users, directMessages),
+    sendDirectMessage: new SendDirectMessage(users, directMessages, randomUUID, clock),
+    markConversationRead: new MarkConversationRead(directMessages, clock),
     onError,
   });
 
