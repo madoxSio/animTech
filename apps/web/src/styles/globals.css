@@ -289,3 +289,11 @@ textarea {
   color: #1d6b3f;
   border: 1px solid #9fd8b6;
 }
+
+.chat-image {
+  display: block;
+  max-width: min(100%, 320px);
+  max-height: 240px;
+  border-radius: 8px;
+  margin-top: 0.25rem;
+}

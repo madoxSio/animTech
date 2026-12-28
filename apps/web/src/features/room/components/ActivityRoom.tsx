@@ -26,7 +26,7 @@ export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOp
   const moderation = useModeration(roomId);
   const { sync: syncRoster } = enrollment;
   const { sync: syncBanned } = moderation;
-  const { messages, members, error, kicked, recovered, send } = useRoom(roomId, (snapshot) => {
+  const { messages, members, error, kicked, recovered, send, sendImage } = useRoom(roomId, (snapshot) => {
     syncRoster(snapshot.roster);
     syncBanned(snapshot.banned);
   });
@@ -76,6 +76,7 @@ export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOp
       <TypingIndicator typists={typing.typists.filter((t) => members.some((m) => m.id === t.id))} />
       <MessageForm
         onSend={send}
+        onSendImage={sendImage}
         onTyping={typing.startTyping}
         onStopTyping={typing.stopTyping}
         disabled={!online}

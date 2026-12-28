@@ -5,6 +5,8 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { ACK_TIMEOUT_MS, settle } from '@/lib/realtime/emit';
 import { getSocket } from '@/lib/realtime/socket';
 
+const UPLOAD_TIMEOUT_MS = 15_000;
+
 const appendUnique = (list: ChatMessage[], message: ChatMessage) =>
   list.some((m) => m.id === message.id) ? list : [...list, message];
 
@@ -89,5 +91,16 @@ export function useRoom(roomId: string, onJoined?: (snapshot: RoomSnapshot) => v
     [roomId],
   );
 
-  return { messages, members, error, kicked, recovered, send };
+  const sendImage = useCallback(
+    async (file: File) => {
+      const data = await file.arrayBuffer();
+      const message = await new Promise<ChatMessage>((resolve, reject) =>
+        getSocket().timeout(UPLOAD_TIMEOUT_MS).emit('room:image', { roomId, data }, settle(resolve, reject)),
+      );
+      setMessages((prev) => appendUnique(prev, message));
+    },
+    [roomId],
+  );
+
+  return { messages, members, error, kicked, recovered, send, sendImage };
 }

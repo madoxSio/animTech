@@ -20,6 +20,7 @@ const message = (i: number): Message => ({
   authorId: 'k',
   content: `Message ${i}`,
   sentAt: new Date(start + i * 1000),
+  image: null,
 });
 
 function setup(count: number) {

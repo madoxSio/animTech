@@ -15,6 +15,8 @@ import { Login } from './application/use-cases/login.js';
 import { MarkNotificationsRead } from './application/use-cases/mark-notifications-read.js';
 import { PublishNews } from './application/use-cases/publish-news.js';
 import { ReportRoomActivity } from './application/use-cases/report-room-activity.js';
+import { GetMessageImage } from './application/use-cases/get-message-image.js';
+import { SendImage } from './application/use-cases/send-image.js';
 import { SendMessage } from './application/use-cases/send-message.js';
 import { TrackConnection } from './application/use-cases/track-connection.js';
 import { UnbanFromRoom } from './application/use-cases/unban-from-room.js';
@@ -98,6 +100,7 @@ async function main(): Promise<void> {
     listActivities: new ListActivities(activities),
     getActivity: new GetActivity(activities),
     listChildren: new ListChildren(children),
+    getMessageImage: new GetMessageImage(messages, bans),
     listNews,
     publishNews: new PublishNews(news, users, notifications, bus, randomUUID, clock),
     getNotifications: new GetNotifications(notifications),
@@ -117,6 +120,7 @@ async function main(): Promise<void> {
     joinRoom: new JoinRoom(activities, messages, presence, users, followers, bans),
     leaveRoom: new LeaveRoom(presence, users),
     sendMessage: new SendMessage(messages, presence, randomUUID, clock),
+    sendImage: new SendImage(messages, presence, randomUUID, clock),
     enrollChild: new EnrollChild(activities, children, presence, clock),
     unenrollChild: new UnenrollChild(activities, presence),
     reportRoomActivity,

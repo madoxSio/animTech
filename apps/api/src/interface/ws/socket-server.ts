@@ -1,4 +1,4 @@
-import type { ClientToServerEvents, ServerToClientEvents } from '@animtech/shared';
+import { type ClientToServerEvents, MAX_IMAGE_BYTES, type ServerToClientEvents } from '@animtech/shared';
 import { createAdapter } from '@socket.io/redis-adapter';
 import type { FastifyInstance } from 'fastify';
 import type { Redis } from 'ioredis';
@@ -6,6 +6,8 @@ import { Server, type Socket } from 'socket.io';
 import type { Authenticate } from '../../application/use-cases/authenticate.js';
 import type { User } from '../../domain/user/user.js';
 import { SESSION_COOKIE } from '../http/plugins/auth.js';
+
+const MAX_PACKET_BYTES = MAX_IMAGE_BYTES + 64 * 1024;
 
 export interface SocketData {
   user: User;
@@ -21,6 +23,7 @@ export function createSocketServer(
 ): AppServer {
   const io: AppServer = new Server(app.server, {
     path: '/api/socket.io',
+    maxHttpBufferSize: MAX_PACKET_BYTES,
     adapter: createAdapter(redis.duplicate(), redis.duplicate()),
   });
 

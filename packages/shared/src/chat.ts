@@ -6,6 +6,7 @@ export interface ChatMessage {
   author: { id: string; displayName: string };
   content: string;
   sentAt: string;
+  image: { url: string; mime: string } | null;
 }
 
 export interface RoomMember {
@@ -47,6 +48,10 @@ export interface ClientToServerEvents {
   'room:typing': (payload: { roomId: string; typing: boolean }) => void;
   'room:message': (
     payload: { roomId: string; content: string },
+    ack: (res: Ack<ChatMessage>) => void,
+  ) => void;
+  'room:image': (
+    payload: { roomId: string; data: ArrayBuffer; caption?: string },
     ack: (res: Ack<ChatMessage>) => void,
   ) => void;
   'enrollment:add': (payload: EnrollmentPayload, ack: (res: Ack<EnrollmentChange>) => void) => void;

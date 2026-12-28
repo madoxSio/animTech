@@ -12,6 +12,7 @@ export function toChatMessage(m: Message, author: Pick<User, 'id' | 'displayName
     author: { id: m.authorId, displayName: author?.displayName ?? 'Ancien membre' },
     content: m.content,
     sentAt: m.sentAt.toISOString(),
+    image: m.image ? { url: `/api/messages/${m.id}/image`, mime: m.image.mime } : null,
   };
 }
 

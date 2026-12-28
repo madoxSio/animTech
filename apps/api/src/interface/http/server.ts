@@ -2,6 +2,7 @@ import cookie from '@fastify/cookie';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { Authenticate } from '../../application/use-cases/authenticate.js';
 import type { GetActivity } from '../../application/use-cases/get-activity.js';
+import type { GetMessageImage } from '../../application/use-cases/get-message-image.js';
 import type { GetHealth } from '../../application/use-cases/get-health.js';
 import type { ListChildren } from '../../application/use-cases/list-children.js';
 import type { ListActivities } from '../../application/use-cases/list-activities.js';
@@ -12,6 +13,7 @@ import type { PublishNews } from '../../application/use-cases/publish-news.js';
 import type { MarkNotificationsRead } from '../../application/use-cases/mark-notifications-read.js';
 import { childRoutes } from './routes/child.routes.js';
 import { dashboardRoutes } from './routes/dashboard.routes.js';
+import { messageRoutes } from './routes/message.routes.js';
 import { newsRoutes } from './routes/news.routes.js';
 import { notificationRoutes } from './routes/notification.routes.js';
 import { authRoutes } from './routes/auth.routes.js';
@@ -27,6 +29,7 @@ export interface HttpDeps extends EventsRoutesDeps {
   listActivities: ListActivities;
   getActivity: GetActivity;
   listChildren: ListChildren;
+  getMessageImage: GetMessageImage;
   publishNews: PublishNews;
   markNotificationsRead: MarkNotificationsRead;
 }
@@ -43,6 +46,7 @@ export function buildHttpServer(deps: HttpDeps): FastifyInstance {
       api.register(authRoutes(deps));
       api.register(activityRoutes(deps));
       api.register(childRoutes(deps));
+      api.register(messageRoutes(deps));
       api.register(newsRoutes(deps));
       api.register(notificationRoutes(deps));
       api.register(dashboardRoutes(deps));

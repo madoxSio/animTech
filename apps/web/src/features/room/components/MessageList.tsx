@@ -19,7 +19,10 @@ export function MessageList({ messages, currentUserId }: { messages: ChatMessage
           <span className="muted">
             {m.author.displayName} · {formatTime(m.sentAt)}
           </span>
-          <p>{m.content}</p>
+          {m.image && (
+            <img src={m.image.url} alt={`Photo envoyée par ${m.author.displayName}`} className="chat-image" />
+          )}
+          {m.content && <p>{m.content}</p>}
         </li>
       ))}
       <li ref={bottom} />
