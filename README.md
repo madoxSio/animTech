@@ -114,6 +114,15 @@ Les fenêtres d'un même navigateur partagent leurs cookies, donc la même sessi
 | Éveil musical (3-5 ans) | inscrire Ismaël                                            | refus : taux d'encadrement dépassé (1 animateur pour 8 moins de 6 ans) |
 | Sortie cinéma           | —                                                          | inscriptions closes, pas de formulaire                                 |
 
+### Bonus à montrer
+
+| Bonus                 | À faire                                                                          | Résultat attendu                                                         |
+| --------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| En train d'écrire     | Karim tape un message sans l'envoyer                                             | Léa voit « Karim est en train d'écrire… », qui disparaît à l'envoi       |
+| Reprise après coupure | couper le Wi-Fi de Karim (ou `docker compose restart api`), Léa écrit 2 messages | bandeau « Connexion perdue », puis « Reconnecté : 2 messages rattrapés » |
+| Photo par WebSocket   | 📷 dans un salon, choisir une image de moins de 1 Mo                             | la photo apparaît chez tout le salon ; un fichier texte est refusé       |
+| Messages privés       | Léa ouvre 2 onglets, Karim lui écrit depuis « Messages »                         | le badge monte sur les 2 onglets ; lu sur l'un, remis à zéro sur l'autre |
+
 ## Site déployé
 
 À venir.

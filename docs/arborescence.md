@@ -23,7 +23,10 @@ apps/api/
     │   ├── activity/
     │   │   ├── activity.ts              entité Activity : enroll() et ses 5 refus, unenroll(), version
     │   │   └── supervision.ts           règle ACM : requiredStaff(âges) → nb d'animateurs nécessaires
-    │   ├── chat/message.ts              createMessage() : refuse un message vide ou trop long
+    │   ├── chat/
+    │   │   ├── message.ts               createMessage() : refuse un message vide ou trop long (une photo seule est permise)
+    │   │   └── image.ts                 inspectImage() : format reconnu par les premiers octets (PNG, JPEG, WebP, GIF), 1 Mo max
+    │   ├── direct/direct-message.ts     createDirectMessage() : pas à soi-même, ni vide, ni trop long
     │   ├── child/child.ts               type Child + ageAt(enfant, date)
     │   ├── moderation/room-ban.ts       decideKick() : direction seulement, pas soi-même, pas la direction
     │   ├── news/news.ts                 createNews() : titre et texte obligatoires, longueurs max
@@ -34,11 +37,12 @@ apps/api/
     │   ├── ports/                       les « prises » : interfaces que l'infrastructure implémentera
     │   │   ├── activity-repository.ts   findById, list, scheduleOfChild, save, withLock (verrou)
     │   │   ├── child-repository.ts      findById, list
-    │   │   ├── user-repository.ts       findById, findCredentialsByEmail
+    │   │   ├── user-repository.ts       findById, findByIds, listAll, findCredentialsByEmail
     │   │   ├── password-hasher.ts       hash, verify
     │   │   ├── token-service.ts         issue, verify (jeton de session)
     │   │   ├── health-probe.ts          check() d'une dépendance
-    │   │   ├── message-repository.ts    save, listRecent
+    │   │   ├── message-repository.ts    save, saveWithImage, findImage, listRecent, listSince (rattrapage)
+    │   │   ├── direct-message-repository.ts   save, conversation, markRead, unreadCounts
     │   │   ├── presence-store.ts        qui est dans quel salon, qui est connecté
     │   │   ├── event-bus.ts             publish / subscribe des événements temps réel (AppEvent)
     │   │   ├── news-repository.ts       save, listRecent
@@ -51,8 +55,14 @@ apps/api/
     │       ├── authenticate.ts          jeton → utilisateur (servira aussi pour WebSocket et SSE)
     │       ├── list-activities.ts       renvoie toutes les activités
     │       ├── get-activity.ts          renvoie une activité (page du salon)
-    │       ├── join-room.ts             entrer dans un salon : présence + historique + membres
+    │       ├── join-room.ts             entrer dans un salon : présence + historique (ou rattrapage depuis une date) + membres
     │       ├── send-message.ts          écrire : membre du salon ? message valide ? enregistre
+    │       ├── send-image.ts            envoyer une photo : membre du salon ? vraie image ? enregistre message + octets
+    │       ├── get-message-image.ts     servir une photo, sauf à une personne exclue du salon
+    │       ├── send-direct-message.ts   message privé : destinataire connu ? message valide ? enregistre
+    │       ├── get-conversation.ts      les 100 derniers messages privés entre deux personnes
+    │       ├── mark-conversation-read.ts   marque lus les messages reçus d'une personne
+    │       ├── list-contacts.ts         tout le monde sauf soi, avec le nombre de non-lus
     │       ├── leave-room.ts            sortir d'un salon, renvoie les membres restants
     │       ├── enroll-child.ts          inscrire un jeune : dans le salon ? jeune connu ? règles, sous verrou
     │       ├── unenroll-child.ts        désinscrire un jeune, sous verrou
@@ -77,9 +87,12 @@ apps/api/
     │   │   ├── migrations/003-activity-version.ts  SQL : colonne version (numéro de version des inscriptions)
     │   │   ├── migrations/004-news-notifications.ts  SQL : tables news, notifications, room_followers
     │   │   ├── migrations/005-room-bans.ts  SQL : table room_bans, type de notification « moderation »
+    │   │   ├── migrations/006-message-images.ts  SQL : type et taille de la photo sur messages, octets dans message_images
+    │   │   ├── migrations/007-direct-messages.ts  SQL : table direct_messages (lu ou non), index par paire
+    │   │   ├── pg-direct-message-repository.ts   DirectMessageRepository en SQL
     │   │   ├── pg-room-ban-repository.ts   RoomBanRepository en SQL
     │   │   ├── pg-news-repository.ts, pg-notification-repository.ts, pg-follower-repository.ts
-    │   │   ├── pg-message-repository.ts MessageRepository en SQL
+    │   │   ├── pg-message-repository.ts MessageRepository en SQL (photo : message + octets dans une transaction)
     │   │   ├── migrations/index.ts      liste ordonnée des migrations
     │   │   ├── pg-activity-repository.ts   ActivityRepository en SQL, withLock = transaction + pg_advisory_xact_lock
     │   │   ├── pg-child-repository.ts   ChildRepository en SQL
@@ -107,14 +120,16 @@ apps/api/
     │           ├── auth.routes.ts       POST /login, POST /logout, GET /me
     │           ├── activity.routes.ts   GET /api/activities, GET /api/activities/:id
     │           ├── child.routes.ts      GET /api/children
+    │           ├── message.routes.ts    GET /api/messages/:id/image (la photo, avec contrôle d'accès)
     │           ├── news.routes.ts       GET /api/news, POST /api/news (direction)
     │           ├── notification.routes.ts   GET /api/notifications, POST /api/notifications/read
     │           └── dashboard.routes.ts  GET /api/dashboard (direction)
     │   ├── ws/
     │   │   ├── socket-server.ts         socket.io greffé sur Fastify, auth par cookie au handshake
-    │   │   ├── register-handlers.ts     à chaque connexion : crée la file (guard), branche chat + inscriptions
+    │   │   ├── register-handlers.ts     à chaque connexion : crée la file (guard), branche chat, inscriptions, modération, messages privés
     │   │   ├── guard.ts                 file d'attente par socket + erreur → INTERNAL_ERROR
-    │   │   ├── chat.handlers.ts         room:join (avec la liste des inscrits), room:message, room:leave
+    │   │   ├── chat.handlers.ts         room:join (avec rattrapage), room:message, room:image, room:typing, room:leave
+    │   │   ├── direct.handlers.ts       room personnelle user:<id> ; dm:contacts, dm:history, dm:send, dm:read
     │   │   ├── enrollment.handlers.ts   enrollment:add, enrollment:remove → ack + enrollment:changed
     │   │   ├── moderation.handlers.ts   moderation:kick (éjecte les sockets de la personne), moderation:unban
     │   │   └── presenters.ts            entité → ChatMessage / RoomMember / ActivityRoster
@@ -126,7 +141,7 @@ apps/api/
     │   └── validation.ts                isUuid() : contrôle des données venant du réseau
     │
     ├── config/env.ts                    lit et valide les variables d'environnement (Zod)
-    ├── testing/                     fausses implémentations des ports pour les tests (activités, présence, bus, notifications)
+    ├── testing/                     fausses implémentations des ports pour les tests (activités, messages, messages privés, présence, bus…)
     ├── main.ts                          ⑤ COMPOSITION ROOT : crée les adapters, les injecte, démarre
     └── seed.ts                          script : recharge les fixtures (node dist/seed.js)
 ```
@@ -149,11 +164,13 @@ apps/web/
     │       │   ├── page.tsx         /activities : liste rendue côté serveur
     │       │   └── [id]/page.tsx    /activities/:id : activité + jeunes côté serveur, salon côté client
     │       ├── news/page.tsx        /news : actus côté serveur, puis en direct ; formulaire pour la direction
+    │       ├── messages/page.tsx    /messages : les contacts et leurs non-lus
+    │       ├── messages/[userId]/page.tsx   /messages/:id : la conversation privée
     │       └── dashboard/page.tsx   /dashboard : direction seulement
     │
     ├── components/          ② LES BRIQUES GÉNÉRIQUES : ne connaissent aucun métier
     │   ├── ui/              Button, Card, Badge, Field, Alert
-    │   └── layout/          AppHeader (en-tête de l'appli connectée)
+    │   └── layout/          AppHeader (en-tête de l'appli connectée), ConnectionBanner (« Connexion perdue… »)
     │
     ├── features/            ③ LE CODE PAR FONCTIONNALITÉ : composants + hooks du métier
     │   ├── auth/
@@ -162,8 +179,9 @@ apps/web/
     │   ├── activities/
     │   │   └── components/  ActivityCard
     │   ├── room/
-    │   │   ├── components/  ActivityRoom (assemble la page), MemberList, MessageList, MessageForm
-    │   │   └── hooks/       use-room : rejoindre, écouter, envoyer (WebSocket)
+    │   │   ├── components/  ActivityRoom (assemble la page), MemberList, MessageList, MessageForm (texte + photo),
+    │   │   │                TypingIndicator, RecoveryNotice (« Reconnecté : 2 messages rattrapés »)
+    │   │   └── hooks/       use-room : rejoindre, rattraper, écouter, envoyer ; use-typing : « en train d'écrire »
     │   ├── enrollment/
     │   │   ├── components/  EnrollmentPanel : places, inscrits, formulaire, refus
     │   │   └── hooks/       use-enrollment : inscrire, désinscrire, garder la version la plus récente
@@ -172,13 +190,18 @@ apps/web/
     │   │   └── components/  NotificationBell (cloche + liste), NotificationToast (bandeau à l'arrivée)
     │   ├── news/components/ NewsFeed (fil en direct), PublishNewsForm (direction)
     │   ├── dashboard/components/  DashboardView (tableau en direct)
+    │   ├── messages/
+    │   │   ├── context/     DirectMessagesProvider : contacts, non-lus, dernier message reçu (toutes les pages)
+    │   │   ├── hooks/       use-conversation : historique, écoute, envoi, lecture
+    │   │   └── components/  ContactList, ConversationView, MessagesLink (badge), DirectMessageToast
     │   └── moderation/
     │       ├── hooks/       use-moderation : exclure, réintégrer, liste des exclus
     │       └── components/  KickButton (motif + confirmation), BannedList
     │
     ├── lib/                 ④ LES OUTILS TECHNIQUES : aucun JSX
     │   ├── api/             server.ts (fetch serveur avec cookie), session.ts (currentUser), client.ts (fetch navigateur)
-    │   ├── realtime/        socket.ts, event-stream.ts (EventSource unique + useServerEvent), emit.ts, errors.ts
+    │   ├── realtime/        socket.ts (+ état de connexion), use-connection-status.ts, event-stream.ts (EventSource unique),
+    │   │                    emit.ts, merge.ts (fusion sans doublon), errors.ts
     │   └── format/date.ts   dates et heures en Europe/Paris
     └── styles/globals.css
 ```
@@ -203,22 +226,25 @@ e2e/
     ├── chat.spec.ts         2 navigateurs : présence, message en direct, refus, onglets, historique
     ├── enrollment.spec.ts   inscription vue en direct, conflit, encadrement, activité close, course à la dernière place
     ├── realtime.spec.ts     SSE : annonce en direct, notification sur une autre page et 2 onglets, tableau de bord, droits
-    └── moderation.spec.ts   exclusion en direct, retour refusé, réintégration, boutons invisibles pour un animateur
+    ├── moderation.spec.ts   exclusion en direct, retour refusé, réintégration, boutons invisibles pour un animateur
+    ├── typing-recovery.spec.ts   « en train d'écrire », coupure simulée puis rattrapage des messages manqués
+    ├── images.spec.ts       photo vue par tout le salon, refus d'un fichier texte et d'un faux PNG
+    └── direct-messages.spec.ts   message privé sur 2 onglets, lecture synchronisée, confidentialité
 ```
 
 ## Le reste, en bref
 
-| Élément                    | Rôle                                                                          |
-| -------------------------- | ----------------------------------------------------------------------------- |
-| `packages/shared`          | types communs front/back (`AuthUser`, `ActivitySummary`, contrats WebSocket…) |
-| `docker-compose.yml`       | lance db, redis, api, web, traefik                                            |
-| `infra/traefik/`           | règles du reverse proxy : `/api` → api, le reste → web                        |
-| `Makefile`                 | raccourcis (`make up`, `make e2e`, `make seed`…)                              |
-| `.github/workflows/ci.yml` | format, lint, types, tests, puis Docker + comptes de test + tests e2e         |
-| `eslint.config.js`         | lint + interdit à domain/application d'importer les technos                   |
-| `tsconfig.base.json`       | règles TypeScript communes                                                    |
-| `.env.example`             | variables d'environnement (expliquées dans le README)                         |
-| `docs/`                    | architecture, guide clean archi, journal des étapes                           |
+| Élément                    | Rôle                                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/shared`          | types communs front/back (`AuthUser`, contrats WebSocket…) ; `limits.ts` : constantes sans dépendance, importables par le front |
+| `docker-compose.yml`       | lance db, redis, api, web, traefik                                                                                              |
+| `infra/traefik/`           | règles du reverse proxy : `/api` → api, le reste → web                                                                          |
+| `Makefile`                 | raccourcis (`make up`, `make e2e`, `make seed`…)                                                                                |
+| `.github/workflows/ci.yml` | format, lint, types, tests, puis Docker + comptes de test + tests e2e                                                           |
+| `eslint.config.js`         | lint + interdit à domain/application d'importer les technos                                                                     |
+| `tsconfig.base.json`       | règles TypeScript communes                                                                                                      |
+| `.env.example`             | variables d'environnement (expliquées dans le README)                                                                           |
+| `docs/`                    | architecture, guide clean archi, journal des étapes                                                                             |
 
 ## Exemple : qui appelle qui pendant une connexion
 
