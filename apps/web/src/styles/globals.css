@@ -65,15 +65,13 @@ ul {
 .muted {
   color: var(--muted);
 }
-.error {
-  color: var(--danger);
-}
-label {
+.field {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-input {
+input,
+select {
   padding: 10px;
   border-radius: 8px;
   border: 1px solid var(--border);
@@ -81,19 +79,27 @@ input {
   color: var(--text);
   font: inherit;
 }
-button {
+.btn {
   padding: 10px 16px;
   border-radius: 8px;
   border: 0;
-  background: var(--accent);
-  color: #fff;
   font: inherit;
   cursor: pointer;
 }
-button:disabled {
+.btn:disabled {
   opacity: 0.6;
+  cursor: default;
 }
-button.link {
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-secondary {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-link {
   background: none;
   color: var(--accent);
   padding: 0;
@@ -104,11 +110,28 @@ button.link {
   border-radius: 999px;
   color: #fff;
 }
-.badge.open {
+.badge-ok {
   background: var(--ok);
 }
-.badge.closed {
+.badge-muted {
   background: var(--muted);
+}
+.badge-danger {
+  background: var(--danger);
+}
+.alert {
+  margin: 0;
+}
+.alert-error {
+  color: var(--danger);
+}
+.alert-info {
+  color: var(--ok);
+}
+.roster {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 p {
   margin: 4px 0;
@@ -143,9 +166,6 @@ p {
 .chat li.mine p {
   background: var(--accent);
   color: #fff;
-}
-li.clickable {
-  cursor: pointer;
 }
 a {
   color: inherit;

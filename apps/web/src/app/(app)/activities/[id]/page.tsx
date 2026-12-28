@@ -1,8 +1,9 @@
-import type { ActivitySummary } from '@animtech/shared';
+import type { ActivitySummary, ChildOption } from '@animtech/shared';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChatRoom } from '@/features/room/ChatRoom';
+import { ActivityRoom } from '@/features/room/components/ActivityRoom';
 import { ApiError, serverFetch } from '@/lib/api/server';
+import { formatDateTime } from '@/lib/format/date';
 
 async function loadActivity(id: string): Promise<ActivitySummary> {
   try {
@@ -15,7 +16,10 @@ async function loadActivity(id: string): Promise<ActivitySummary> {
 
 export default async function ActivityRoomPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const activity = await loadActivity(id);
+  const [activity, childOptions] = await Promise.all([
+    loadActivity(id),
+    serverFetch<ChildOption[]>('/children'),
+  ]);
 
   return (
     <section className="stack">
@@ -25,10 +29,8 @@ export default async function ActivityRoomPage({ params }: { params: Promise<{ i
         </Link>
         <h2>{activity.title}</h2>
       </div>
-      <p className="muted">
-        {activity.remainingPlaces} place(s) sur {activity.capacity}
-      </p>
-      <ChatRoom key={activity.id} roomId={activity.id} />
+      <p className="muted">{formatDateTime(activity.startsAt)}</p>
+      <ActivityRoom key={activity.id} roomId={activity.id} childOptions={childOptions} />
     </section>
   );
 }

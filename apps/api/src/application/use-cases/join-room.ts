@@ -1,3 +1,4 @@
+import type { Activity } from '../../domain/activity/activity.js';
 import type { Message } from '../../domain/chat/message.js';
 import { type Result, fail, ok } from '../../domain/shared/result.js';
 import type { User } from '../../domain/user/user.js';
@@ -9,6 +10,7 @@ import type { UserRepository } from '../ports/user-repository.js';
 export const HISTORY_SIZE = 50;
 
 export interface RoomState {
+  activity: Activity;
   history: Message[];
   members: User[];
   authors: User[];
@@ -36,6 +38,6 @@ export class JoinRoom {
       this.users.findByIds(memberIds),
       this.users.findByIds(authorIds),
     ]);
-    return ok({ history, members, authors });
+    return ok({ activity, history, members, authors });
   }
 }

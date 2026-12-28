@@ -1,5 +1,6 @@
-import type { ActivitySummary, AuthUser } from '@animtech/shared';
+import type { ActivitySummary, AuthUser, ChildOption } from '@animtech/shared';
 import type { Activity } from '../../domain/activity/activity.js';
+import { type Child, ageAt } from '../../domain/child/child.js';
 import type { User } from '../../domain/user/user.js';
 
 export const toAuthUser = (u: User): AuthUser => ({
@@ -18,4 +19,10 @@ export const toActivitySummary = (a: Activity): ActivitySummary => ({
   remainingPlaces: a.remainingPlaces,
   staffCount: a.staffCount,
   status: a.status,
+});
+
+export const toChildOption = (c: Child, today: Date): ChildOption => ({
+  id: c.id,
+  firstName: c.firstName,
+  age: ageAt(c, today),
 });

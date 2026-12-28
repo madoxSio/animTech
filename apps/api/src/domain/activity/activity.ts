@@ -12,6 +12,8 @@ export type EnrollmentRefusal =
   | 'SCHEDULE_CONFLICT'
   | 'SUPERVISION_RATIO_EXCEEDED';
 
+export type UnenrollmentRefusal = 'ACTIVITY_CLOSED' | 'NOT_ENROLLED';
+
 export interface Enrollment {
   readonly childId: string;
   readonly age: number;
@@ -27,6 +29,7 @@ export interface ActivityProps {
   staffCount: number;
   status: ActivityStatus;
   enrollments: Enrollment[];
+  version: number;
 }
 
 export class Activity {
@@ -59,6 +62,9 @@ export class Activity {
   get enrollments(): readonly Enrollment[] {
     return this.props.enrollments;
   }
+  get version() {
+    return this.props.version;
+  }
   get remainingPlaces() {
     return this.props.capacity - this.props.enrollments.length;
   }
@@ -82,10 +88,22 @@ export class Activity {
 
     const enrollment: Enrollment = { childId: child.id, age, enrolledBy, enrolledAt: now };
     this.props.enrollments.push(enrollment);
+    this.props.version += 1;
     return ok(enrollment);
+  }
+
+  unenroll(childId: string): Result<Enrollment, UnenrollmentRefusal> {
+    if (this.props.status === 'closed') return fail('ACTIVITY_CLOSED');
+    const index = this.props.enrollments.findIndex((e) => e.childId === childId);
+    if (index === -1) return fail('NOT_ENROLLED');
+
+    const [removed] = this.props.enrollments.splice(index, 1);
+    this.props.version += 1;
+    return ok(removed!);
   }
 
   close(): void {
     this.props.status = 'closed';
+    this.props.version += 1;
   }
 }

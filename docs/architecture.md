@@ -71,3 +71,4 @@ Pour comprendre les couches pas à pas : [La clean architecture, de A à Z](clea
 1. [Socle : monorepo, API, front, Docker, CI](etapes/01-socle.md)
 2. [Domaine, persistance, authentification, fixtures](etapes/02-domaine-auth.md)
 3. [Salon WebSocket, Next.js, Traefik, tests e2e](etapes/03-salon.md)
+4. [Inscription d'un jeune en direct](etapes/04-inscription.md)
