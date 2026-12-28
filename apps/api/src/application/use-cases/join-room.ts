@@ -10,6 +10,7 @@ import type { RoomBanRepository } from '../ports/room-ban-repository.js';
 import type { UserRepository } from '../ports/user-repository.js';
 
 export const HISTORY_SIZE = 50;
+export const CATCH_UP_LIMIT = 500;
 
 export interface RoomState {
   activity: Activity;
@@ -29,14 +30,20 @@ export class JoinRoom {
     private readonly bans: RoomBanRepository,
   ) {}
 
-  async execute(user: User, roomId: string): Promise<Result<RoomState, 'ROOM_NOT_FOUND' | 'ROOM_BANNED'>> {
+  async execute(
+    user: User,
+    roomId: string,
+    since?: Date,
+  ): Promise<Result<RoomState, 'ROOM_NOT_FOUND' | 'ROOM_BANNED'>> {
     const activity = await this.activities.findById(roomId);
     if (!activity) return fail('ROOM_NOT_FOUND');
     if (await this.bans.isBanned(roomId, user.id)) return fail('ROOM_BANNED');
 
     await Promise.all([this.presence.join(roomId, user.id), this.followers.follow(roomId, user.id)]);
     const [history, memberIds] = await Promise.all([
-      this.messages.listRecent(roomId, HISTORY_SIZE),
+      since
+        ? this.messages.listSince(roomId, since, CATCH_UP_LIMIT)
+        : this.messages.listRecent(roomId, HISTORY_SIZE),
       this.presence.members(roomId),
     ]);
     const authorIds = [...new Set(history.map((m) => m.authorId))];

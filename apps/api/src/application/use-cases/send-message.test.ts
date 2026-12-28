@@ -14,6 +14,9 @@ function setup(memberIds: string[]) {
       saved.push(m);
     },
     listRecent: async () => [],
+    listSince: async () => [],
+    saveWithImage: async () => {},
+    findImage: async () => null,
     countByRoomSince: async () => new Map(),
   };
   const presence = new InMemoryPresenceStore({ r1: memberIds });
@@ -33,7 +36,14 @@ describe('SendMessage', () => {
     const result = await useCase.execute(lea, 'r1', ' On part dans 5 min ');
     expect(result).toEqual({
       ok: true,
-      value: { id: 'm1', roomId: 'r1', authorId: 'u1', content: 'On part dans 5 min', sentAt: now },
+      value: {
+        id: 'm1',
+        roomId: 'r1',
+        authorId: 'u1',
+        content: 'On part dans 5 min',
+        sentAt: now,
+        image: null,
+      },
     });
     expect(saved).toHaveLength(1);
   });

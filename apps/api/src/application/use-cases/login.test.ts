@@ -11,6 +11,7 @@ const users: UserRepository = {
   findById: async () => null,
   findByIds: async () => [],
   listIds: async () => [],
+  listAll: async () => [],
   findCredentialsByEmail: async (email) =>
     email === lea.email ? { user: lea, passwordHash: 'hash:secret' } : null,
 };

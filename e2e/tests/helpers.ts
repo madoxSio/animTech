@@ -1,4 +1,4 @@
-import { type Page, test as base, expect } from '@playwright/test';
+import { type Page, type WebSocketRoute, test as base, expect } from '@playwright/test';
 
 export const ACCOUNTS = {
   direction: { email: 'direction@animtech.test', password: 'Direction123!' },
@@ -38,11 +38,11 @@ export async function joinRoom(page: Page, title: string): Promise<void> {
 }
 
 export const members = (page: Page) => page.getByLabel('Membres en ligne');
-export const messages = (page: Page) => page.getByLabel('Messages');
+export const messages = (page: Page) => page.getByRole('list', { name: 'Messages', exact: true });
 
 export async function say(page: Page, text: string): Promise<void> {
   await page.getByLabel('Message', { exact: true }).fill(text);
-  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await page.getByRole('button', { name: 'Envoyer', exact: true }).click();
 }
 
 export const enrolled = (page: Page) => page.getByLabel('Jeunes inscrits');
@@ -67,4 +67,25 @@ export async function enroll(page: Page, firstName: string): Promise<void> {
 export async function unenroll(page: Page, firstName: string): Promise<void> {
   await page.getByRole('button', { name: `Désinscrire ${firstName}` }).click();
   await expect(enrolled(page)).not.toContainText(firstName);
+}
+
+export async function cuttableSocket(page: Page) {
+  let down = false;
+  const open = new Set<WebSocketRoute>();
+  await page.routeWebSocket(/\/api\/socket\.io\//, (ws) => {
+    if (down) return void ws.close();
+    ws.connectToServer();
+    open.add(ws);
+  });
+  await page.reload();
+  return {
+    cut: async () => {
+      down = true;
+      await Promise.all([...open].map((ws) => ws.close()));
+      open.clear();
+    },
+    restore: () => {
+      down = false;
+    },
+  };
 }
