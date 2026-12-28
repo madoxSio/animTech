@@ -11,7 +11,7 @@ export interface RoomMember {
     displayName: string;
 }
 
-export interface RoomSnapchot{
+export interface RoomSnapshot{
     roomId: string;
     history: ChatMessage[];
     members: RoomMember[];
@@ -20,12 +20,9 @@ export interface RoomSnapchot{
 export type Ack<T> = { ok: true; data: T} |  {ok: false; error: string};
 
 export interface ClientToServerEvents {
-    'room:join': (payload: {roomId: string}, ack: (res: Ack<RoomSnapchot> ) => void) => void;
-    'room:leave': {payload: {roomId: string}};
-    'room:message': (
-        payload: {roomId: string; content: string},
-        ack: ( res: Ack<ChatMessage>) => void,
-    ) => void;
+  'room:join': (payload: { roomId: string }, ack: (res: Ack<RoomSnapshot>) => void) => void;
+  'room:leave': (payload: { roomId: string }) => void;
+  'room:message': (payload: { roomId: string; content: string }, ack: (res: Ack<ChatMessage>) => void) => void;
 }
 
 export interface ServerToClientEvents {
