@@ -1,0 +1,32 @@
+http:
+  middlewares:
+    security-headers:
+      headers:
+        stsSeconds: 31536000
+        contentTypeNosniff: true
+        referrerPolicy: strict-origin-when-cross-origin
+        frameDeny: true
+
+  routers:
+    api:
+      rule: Host(`{{ env "DOMAIN" }}`) && PathPrefix(`/api`)
+      entryPoints: [websecure]
+      service: api
+      middlewares: [security-headers]
+      priority: 100
+    web:
+      rule: Host(`{{ env "DOMAIN" }}`)
+      entryPoints: [websecure]
+      service: web
+      middlewares: [security-headers]
+      priority: 1
+
+  services:
+    api:
+      loadBalancer:
+        servers:
+          - url: http://api:3000
+    web:
+      loadBalancer:
+        servers:
+          - url: http://web:3000
