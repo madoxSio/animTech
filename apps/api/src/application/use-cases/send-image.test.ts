@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { User } from '../../domain/user/user.js';
+import { InMemoryImageStorage } from '../../testing/in-memory-image-storage.js';
 import { InMemoryMessageRepository } from '../../testing/in-memory-message-repository.js';
 import { InMemoryPresenceStore } from '../../testing/in-memory-presence-store.js';
 import { InMemoryRoomBanRepository } from '../../testing/in-memory-room-ban-repository.js';
@@ -13,20 +14,22 @@ const now = new Date('2027-03-06T08:00:00Z');
 
 function setup() {
   const messages = new InMemoryMessageRepository();
+  const images = new InMemoryImageStorage();
   const bans = new InMemoryRoomBanRepository();
   const presence = new InMemoryPresenceStore({ r1: ['l'] });
   const sendImage = new SendImage(
     messages,
+    images,
     presence,
     () => 'm1',
     () => now,
   );
-  return { messages, bans, sendImage, getImage: new GetMessageImage(messages, bans) };
+  return { messages, images, bans, sendImage, getImage: new GetMessageImage(messages, images, bans) };
 }
 
 describe('SendImage', () => {
   it('enregistre la photo avec sa légende, sans légende obligatoire', async () => {
-    const { sendImage, messages } = setup();
+    const { sendImage, images } = setup();
     const result = await sendImage.execute(lea, 'r1', png);
     expect(result).toEqual({
       ok: true,
@@ -39,7 +42,7 @@ describe('SendImage', () => {
         image: { mime: 'image/png', size: 11 },
       },
     });
-    expect(messages.images.get('m1')).toBe(png);
+    expect(images.stored.get('messages/m1')).toEqual({ mime: 'image/png', bytes: png });
   });
 
   it('refuse hors du salon ou si le fichier n’est pas une image', async () => {
@@ -50,6 +53,13 @@ describe('SendImage', () => {
       error: 'IMAGE_TYPE_NOT_ALLOWED',
     });
     expect(messages.messages).toHaveLength(0);
+  });
+
+  it('refuse de servir un message dont l’image a disparu du stockage', async () => {
+    const { sendImage, getImage, images } = setup();
+    await sendImage.execute(lea, 'r1', png);
+    images.stored.clear();
+    expect(await getImage.execute(lea, 'm1')).toEqual({ ok: false, error: 'IMAGE_NOT_FOUND' });
   });
 });
 

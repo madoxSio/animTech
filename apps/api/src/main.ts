@@ -39,6 +39,7 @@ import { PgRoomBanRepository } from './infrastructure/postgres/pg-room-ban-repos
 import { PgUserRepository } from './infrastructure/postgres/pg-user-repository.js';
 import { createPgPool } from './infrastructure/postgres/pool.js';
 import { PostgresHealthProbe } from './infrastructure/postgres/postgres-health-probe.js';
+import { createImageStorage } from './infrastructure/storage/create-image-storage.js';
 import { createRedis } from './infrastructure/redis/client.js';
 import { RedisEventBus } from './infrastructure/redis/redis-event-bus.js';
 import { RedisHealthProbe } from './infrastructure/redis/redis-health-probe.js';
@@ -67,6 +68,7 @@ async function main(): Promise<void> {
   const activities = new PgActivityRepository(pool);
   const children = new PgChildRepository(pool);
   const messages = new PgMessageRepository(pool);
+  const images = await createImageStorage(env, pool);
   const news = new PgNewsRepository(pool);
   const notifications = new PgNotificationRepository(pool);
   const followers = new PgFollowerRepository(pool);
@@ -106,7 +108,7 @@ async function main(): Promise<void> {
     listActivities: new ListActivities(activities),
     getActivity: new GetActivity(activities),
     listChildren: new ListChildren(children),
-    getMessageImage: new GetMessageImage(messages, bans),
+    getMessageImage: new GetMessageImage(messages, images, bans),
     listNews,
     publishNews: new PublishNews(news, users, notifications, bus, randomUUID, clock),
     getNotifications: new GetNotifications(notifications),
@@ -126,7 +128,7 @@ async function main(): Promise<void> {
     joinRoom: new JoinRoom(activities, messages, presence, users, followers, bans),
     leaveRoom: new LeaveRoom(presence, users),
     sendMessage: new SendMessage(messages, presence, randomUUID, clock),
-    sendImage: new SendImage(messages, presence, randomUUID, clock),
+    sendImage: new SendImage(messages, images, presence, randomUUID, clock),
     enrollChild: new EnrollChild(activities, children, presence, clock),
     unenrollChild: new UnenrollChild(activities, presence),
     reportRoomActivity,

@@ -5,6 +5,7 @@ import newsNotifications from './004-news-notifications.js';
 import roomBans from './005-room-bans.js';
 import messageImages from './006-message-images.js';
 import directMessages from './007-direct-messages.js';
+import storedImages from './008-stored-images.js';
 
 export const migrations: readonly { name: string; sql: string }[] = [
   { name: '001-initial', sql: initial },
@@ -14,4 +15,5 @@ export const migrations: readonly { name: string; sql: string }[] = [
   { name: '005-room-bans', sql: roomBans },
   { name: '006-message-images', sql: messageImages },
   { name: '007-direct-messages', sql: directMessages },
+  { name: '008-stored-images', sql: storedImages },
 ];

@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import type { MessageRepository, StoredImage } from '../../application/ports/message-repository.js';
+import type { MessageRepository } from '../../application/ports/message-repository.js';
 import type { ImageMime } from '../../domain/chat/image.js';
 import type { Message } from '../../domain/chat/message.js';
 
@@ -44,32 +44,11 @@ export class PgMessageRepository implements MessageRepository {
     await this.pool.query(INSERT, params(m));
   }
 
-  async saveWithImage(m: Message, bytes: Uint8Array): Promise<void> {
-    const client = await this.pool.connect();
-    try {
-      await client.query('BEGIN');
-      await client.query(INSERT, params(m));
-      await client.query('INSERT INTO message_images (message_id, data) VALUES ($1, $2)', [
-        m.id,
-        Buffer.from(bytes),
-      ]);
-      await client.query('COMMIT');
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
-    }
-  }
-
-  async findImage(messageId: string): Promise<StoredImage | null> {
-    const { rows } = await this.pool.query<{ room_id: string; image_mime: ImageMime; data: Buffer }>(
-      `SELECT m.room_id, m.image_mime, i.data FROM message_images i
-       JOIN messages m ON m.id = i.message_id WHERE i.message_id = $1`,
-      [messageId],
-    );
-    const row = rows[0];
-    return row ? { roomId: row.room_id, mime: row.image_mime, bytes: row.data } : null;
+  async findById(messageId: string): Promise<Message | null> {
+    const { rows } = await this.pool.query<MessageRow>(`SELECT ${COLUMNS} FROM messages WHERE id = $1`, [
+      messageId,
+    ]);
+    return rows[0] ? toMessage(rows[0]) : null;
   }
 
   async listRecent(roomId: string, limit: number): Promise<Message[]> {
