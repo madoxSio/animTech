@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
-import { AppHeader } from '@/components/layout/AppHeader';
-import { ConnectionBanner } from '@/components/layout/ConnectionBanner';
+import { AppShell } from '@/components/layout/AppShell';
+import { UserMenu } from '@/components/layout/UserMenu';
 import { UserProvider } from '@/features/auth/context/user-context';
 import { DirectMessageToast } from '@/features/messages/components/DirectMessageToast';
 import { DirectMessagesProvider } from '@/features/messages/context/direct-messages-context';
+import { AppNav } from '@/features/navigation/components/AppNav';
+import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 import { NotificationToast } from '@/features/notifications/components/NotificationToast';
 import { NotificationsProvider } from '@/features/notifications/context/notifications-context';
 import { currentUser } from '@/lib/api/session';
@@ -15,11 +17,17 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <UserProvider user={user}>
       <NotificationsProvider>
         <DirectMessagesProvider>
-          <div className="layout">
-            <AppHeader user={user} />
-            <ConnectionBanner />
-            <main>{children}</main>
-          </div>
+          <AppShell
+            nav={<AppNav user={user} />}
+            actions={
+              <>
+                <NotificationBell />
+                <UserMenu user={user} />
+              </>
+            }
+          >
+            {children}
+          </AppShell>
           <NotificationToast />
           <DirectMessageToast />
         </DirectMessagesProvider>

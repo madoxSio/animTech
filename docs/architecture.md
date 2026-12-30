@@ -80,3 +80,4 @@ Pour comprendre les couches pas à pas : [La clean architecture, de A à Z](clea
 5. [SSE : actualités, notifications, tableau de bord](etapes/05-sse.md)
 6. [Modération : exclure un animateur d'un salon](etapes/06-moderation.md)
 7. [Bonus WebSocket : en train d'écrire, reprise après coupure, photos, messages privés](etapes/07-bonus-websocket.md)
+8. [Interface : shadcn/ui, thème clair et sombre, coque façon messagerie](etapes/08-interface.md)

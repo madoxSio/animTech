@@ -1,8 +1,9 @@
 'use client';
 
 import type { NewsItem } from '@animtech/shared';
+import { Megaphone } from 'lucide-react';
 import { useState } from 'react';
-import { Card } from '@/components/ui/Card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/format/date';
 import { useServerEvent } from '@/lib/realtime/event-stream';
 
@@ -15,14 +16,21 @@ export function NewsFeed({ initial }: { initial: NewsItem[] }) {
   );
 
   return (
-    <ul className="stack" aria-label="Actualités">
-      {news.length === 0 && <li className="muted">Aucune actualité.</li>}
+    <ul className="space-y-3" aria-label="Actualités">
+      {news.length === 0 && <li className="text-sm text-muted-foreground">Aucune actualité.</li>}
       {news.map((n) => (
-        <li key={n.id}>
+        <li key={n.id} className="animate-in fade-in slide-in-from-top-2">
           <Card>
-            <strong>{n.title}</strong>
-            <p className="muted">{formatDateTime(n.publishedAt)}</p>
-            <p className="pre">{n.body}</p>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Megaphone className="size-4 text-primary" />
+                {n.title}
+              </CardTitle>
+              <CardDescription>{formatDateTime(n.publishedAt)}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="whitespace-pre-line">{n.body}</p>
+            </CardContent>
           </Card>
         </li>
       ))}

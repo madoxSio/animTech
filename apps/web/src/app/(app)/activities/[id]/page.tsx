@@ -1,4 +1,5 @@
 import type { ActivitySummary, ChildOption } from '@animtech/shared';
+import { CalendarDays } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ActivityRoom } from '@/features/room/components/ActivityRoom';
@@ -22,14 +23,16 @@ export default async function ActivityRoomPage({ params }: { params: Promise<{ i
   ]);
 
   return (
-    <section className="stack">
-      <div className="row">
-        <Link href="/activities" className="link">
+    <section>
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <Link href="/activities" className="text-sm text-muted-foreground hover:text-foreground">
           ← Activités
         </Link>
-        <h2>{activity.title}</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{activity.title}</h2>
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <CalendarDays className="size-4" /> {formatDateTime(activity.startsAt)}
+        </p>
       </div>
-      <p className="muted">{formatDateTime(activity.startsAt)}</p>
       <ActivityRoom key={activity.id} roomId={activity.id} childOptions={childOptions} />
     </section>
   );

@@ -3,10 +3,10 @@
 import type { AuthUser } from '@animtech/shared';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
-import { Alert } from '@/components/ui/Alert';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import { Field } from '@/components/ui/Field';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { HttpError, http } from '@/lib/api/client';
 
 export function LoginForm() {
@@ -33,30 +33,38 @@ export function LoginForm() {
   }
 
   return (
-    <Card>
-      <form className="stack" onSubmit={onSubmit}>
-        <h1>animTech</h1>
-        <Field
-          label="Email"
+    <form className="space-y-4" onSubmit={onSubmit}>
+      <div className="space-y-2">
+        <Label htmlFor="email">Email</Label>
+        <Input
+          id="email"
           type="email"
           autoComplete="username"
+          placeholder="prenom@animtech.test"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-        <Field
-          label="Mot de passe"
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="password">Mot de passe</Label>
+        <Input
+          id="password"
           type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-        {error && <Alert>{error}</Alert>}
-        <Button type="submit" disabled={pending}>
-          {pending ? 'Connexion…' : 'Se connecter'}
-        </Button>
-      </form>
-    </Card>
+      </div>
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+        {pending ? 'Connexion…' : 'Se connecter'}
+      </Button>
+    </form>
   );
 }

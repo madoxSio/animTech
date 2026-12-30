@@ -151,15 +151,18 @@ apps/api/
 ```
 apps/web/
 ├── Dockerfile               build Next.js en mode standalone, image Node minimale
+├── components.json          configuration shadcn/ui (où ranger les composants, alias)
+├── postcss.config.mjs       branche Tailwind CSS dans le build
 ├── next.config.ts           standalone, paquet shared, proxy /api en dev
 └── src/
     ├── proxy.ts             avant chaque page : pas de cookie de session → /login
     ├── app/                 ① LES ROUTES : un dossier = une URL, fichiers fins
-    │   ├── layout.tsx       <html> commun + styles
+    │   ├── layout.tsx       <html> commun, police Geist, script du thème sombre
+    │   ├── icon.svg         icône d'onglet (le logo)
     │   ├── page.tsx         / → redirige vers /activities
     │   ├── login/page.tsx   /login
     │   └── (app)/           groupe « connecté » (les parenthèses n'apparaissent pas dans l'URL)
-    │       ├── layout.tsx   serveur : lit l'utilisateur ; AppHeader, UserProvider, NotificationsProvider, toast
+    │       ├── layout.tsx   serveur : lit l'utilisateur ; providers, AppShell (nav + cloche + menu), bandeaux
     │       ├── activities/
     │       │   ├── page.tsx         /activities : liste rendue côté serveur
     │       │   └── [id]/page.tsx    /activities/:id : activité + jeunes côté serveur, salon côté client
@@ -169,12 +172,15 @@ apps/web/
     │       └── dashboard/page.tsx   /dashboard : direction seulement
     │
     ├── components/          ② LES BRIQUES GÉNÉRIQUES : ne connaissent aucun métier
-    │   ├── ui/              Button, Card, Badge, Field, Alert
-    │   └── layout/          AppHeader (en-tête de l'appli connectée), ConnectionBanner (« Connexion perdue… »)
+    │   ├── ui/              composants shadcn/ui copiés dans le projet : button, card, badge, input, label, avatar,
+    │   │                    alert, popover, dropdown-menu, progress, skeleton, textarea, tooltip, tabs, sheet…
+    │   ├── layout/          AppShell (structure), MainNav (onglets), Logo, UserMenu, PageHeader, Toast,
+    │   │                    ConnectionBanner (« Connexion perdue… »), theme.ts (clair / sombre)
+    │   └── chat/            ChatBubble (bulle de message), ChatScroller (liste qui défile vers le bas)
     │
     ├── features/            ③ LE CODE PAR FONCTIONNALITÉ : composants + hooks du métier
     │   ├── auth/
-    │   │   ├── components/  LoginForm, LogoutButton
+    │   │   ├── components/  LoginForm
     │   │   └── context/     user-context : l'utilisateur courant pour les composants client
     │   ├── activities/
     │   │   └── components/  ActivityCard
@@ -193,7 +199,8 @@ apps/web/
     │   ├── messages/
     │   │   ├── context/     DirectMessagesProvider : contacts, non-lus, dernier message reçu (toutes les pages)
     │   │   ├── hooks/       use-conversation : historique, écoute, envoi, lecture
-    │   │   └── components/  ContactList, ConversationView, MessagesLink (badge), DirectMessageToast
+    │   │   └── components/  ContactList, ConversationView, DirectMessageToast
+    │   ├── navigation/components/  AppNav : les onglets, le badge des non-lus, l'onglet direction
     │   └── moderation/
     │       ├── hooks/       use-moderation : exclure, réintégrer, liste des exclus
     │       └── components/  KickButton (motif + confirmation), BannedList
@@ -202,8 +209,9 @@ apps/web/
     │   ├── api/             server.ts (fetch serveur avec cookie), session.ts (currentUser), client.ts (fetch navigateur)
     │   ├── realtime/        socket.ts (+ état de connexion), use-connection-status.ts, event-stream.ts (EventSource unique),
     │   │                    emit.ts, merge.ts (fusion sans doublon), errors.ts
-    │   └── format/date.ts   dates et heures en Europe/Paris
-    └── styles/globals.css
+    │   ├── format/          date.ts (Europe/Paris), initials.ts (avatars)
+    │   └── utils.ts         cn() : assemble les classes Tailwind
+    └── styles/globals.css   Tailwind + thème (couleurs en variables, clair et sombre)
 ```
 
 Règles de rangement :
@@ -212,7 +220,7 @@ Règles de rangement :
 - `components/` : réutilisable partout, **sans métier**. Un `Button` ne sait pas ce qu'est une inscription.
 - `features/<x>/` : tout ce qui concerne une fonctionnalité. Ses `components/` affichent, ses `hooks/` contiennent la logique temps réel.
 - `lib/` : les technos (HTTP, socket.io, formatage), comme `infrastructure/` côté API.
-- Une feature peut utiliser `components/` et `lib/`, mais `components/` n'importe jamais une feature.
+- Une feature peut utiliser `components/` et `lib/`, mais `components/` n'importe jamais une feature. Une règle ESLint le vérifie.
 
 ## `e2e` — les tests de bout en bout
 

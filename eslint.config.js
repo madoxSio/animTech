@@ -33,6 +33,22 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
+    files: ['apps/web/src/components/**/*.{ts,tsx}', 'apps/web/src/lib/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/features/*', '@/app/*'],
+              message: 'components/ et lib/ ne connaissent aucune fonctionnalité.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['apps/api/src/application/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [OUTER_LAYERS, TECH_LIBS] }],

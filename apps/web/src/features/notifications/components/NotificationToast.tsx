@@ -1,7 +1,9 @@
 'use client';
 
+import { Bell } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect } from 'react';
+import { Toast } from '@/components/layout/Toast';
 import { useNotifications } from '../context/notifications-context';
 
 const TOAST_MS = 6000;
@@ -17,10 +19,10 @@ export function NotificationToast() {
 
   if (!latest) return null;
   return (
-    <div className="toast" role="status" aria-label="Nouvelle notification">
-      <Link href={latest.link} onClick={dismissLatest}>
+    <Toast label="Nouvelle notification" icon={<Bell className="size-4" />} className="bottom-20 md:bottom-6">
+      <Link href={latest.link} onClick={dismissLatest} className="line-clamp-2 hover:underline">
         {latest.text}
       </Link>
-    </div>
+    </Toast>
   );
 }

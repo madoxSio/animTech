@@ -10,7 +10,7 @@ Projet final ESGI « Web en Temps Réel ». Les animateurs échangent en direct 
 
 ## Stack
 
-- **Monorepo npm workspaces** : `apps/api` (Node 22, Fastify, socket.io), `apps/web` (Next.js 16, rendu serveur), `packages/shared` (types partagés front/back), `e2e` (tests Playwright)
+- **Monorepo npm workspaces** : `apps/api` (Node 22, Fastify, socket.io), `apps/web` (Next.js 16, rendu serveur, Tailwind CSS + shadcn/ui, thème clair et sombre), `packages/shared` (types partagés front/back), `e2e` (tests Playwright)
 - **PostgreSQL 16** (données) et **Redis 7** (présence, pub/sub temps réel)
 - **Traefik** est le reverse proxy : `/api` vers l'API, le reste vers Next.js. Une seule origine pour HTTP, WebSocket et SSE.
 

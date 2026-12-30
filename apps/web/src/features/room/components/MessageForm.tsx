@@ -2,8 +2,10 @@
 
 import { IMAGE_TYPES, MAX_IMAGE_BYTES } from '@animtech/shared/limits';
 import { type ChangeEvent, type FormEvent, useRef, useState } from 'react';
-import { Alert } from '@/components/ui/Alert';
-import { Button } from '@/components/ui/Button';
+import { ImagePlus, Loader2, SendHorizontal } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { SocketError, errorMessage } from '@/lib/realtime/errors';
 
 interface MessageFormProps {
@@ -59,20 +61,8 @@ export function MessageForm({
   }
 
   return (
-    <>
-      <form className="row" onSubmit={onSubmit}>
-        <input
-          aria-label="Message"
-          placeholder={disabled ? 'Hors ligne : reconnexion en cours…' : 'Écrire un message…'}
-          value={draft}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            if (e.target.value.trim()) onTyping?.();
-            else onStopTyping?.();
-          }}
-          onBlur={onStopTyping}
-          style={{ flex: 1, minWidth: 0 }}
-        />
+    <div className="border-t bg-background/60 p-3">
+      <form className="flex items-center gap-2" onSubmit={onSubmit}>
         {onSendImage && (
           <>
             <input
@@ -84,20 +74,45 @@ export function MessageForm({
               onChange={onPickImage}
             />
             <Button
-              variant="secondary"
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              className="rounded-full text-muted-foreground"
               disabled={disabled || uploading}
               onClick={() => fileInput.current?.click()}
               aria-label="Envoyer une photo"
             >
-              {uploading ? '…' : '📷'}
+              {uploading ? <Loader2 className="size-5 animate-spin" /> : <ImagePlus className="size-5" />}
             </Button>
           </>
         )}
-        <Button type="submit" disabled={disabled}>
-          Envoyer
+        <Input
+          aria-label="Message"
+          className="h-10 min-w-0 flex-1 rounded-full bg-card px-4"
+          placeholder={disabled ? 'Hors ligne : reconnexion en cours…' : 'Écrire un message…'}
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            if (e.target.value.trim()) onTyping?.();
+            else onStopTyping?.();
+          }}
+          onBlur={onStopTyping}
+        />
+        <Button
+          type="submit"
+          size="icon-lg"
+          className="rounded-full"
+          disabled={disabled}
+          aria-label="Envoyer"
+        >
+          <SendHorizontal className="size-5" />
         </Button>
       </form>
-      {error && <Alert>{error}</Alert>}
-    </>
+      {error && (
+        <Alert variant="destructive" className="mt-2">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+    </div>
   );
 }

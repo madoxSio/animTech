@@ -10,7 +10,7 @@ function label(typists: RoomMember[]): string {
 
 export function TypingIndicator({ typists }: { typists: RoomMember[] }) {
   return (
-    <p className="muted typing" aria-live="polite" data-testid="typing">
+    <p className="h-5 px-4 text-xs italic text-muted-foreground" aria-live="polite" data-testid="typing">
       {label(typists)}
     </p>
   );

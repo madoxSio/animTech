@@ -21,7 +21,7 @@ export function RecoveryNotice({ recovery }: { recovery: Recovery | null }) {
 
   if (!recovery || hiddenAt === recovery.at) return null;
   return (
-    <div className="banner banner-online" role="status">
+    <div className="mx-4 mt-3 rounded-lg bg-success/15 px-3 py-2 text-sm" role="status">
       {label(recovery.count)}
     </div>
   );

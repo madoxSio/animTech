@@ -2,10 +2,12 @@
 
 import type { NewsItem } from '@animtech/shared';
 import { type FormEvent, useState } from 'react';
-import { Alert } from '@/components/ui/Alert';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import { Field } from '@/components/ui/Field';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { HttpError, http } from '@/lib/api/client';
 
 const ERRORS: Record<string, string> = {
@@ -39,18 +41,41 @@ export function PublishNewsForm() {
 
   return (
     <Card>
-      <form className="stack" onSubmit={onSubmit} aria-label="Publier une annonce">
-        <strong>Publier une annonce</strong>
-        <Field label="Titre" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
-        <label className="field">
-          Texte
-          <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={2000} />
-        </label>
-        <Button type="submit" disabled={pending}>
-          Publier
-        </Button>
-        {feedback && <Alert tone={feedback.tone}>{feedback.text}</Alert>}
-      </form>
+      <CardHeader>
+        <CardTitle>Publier une annonce</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form className="space-y-3" onSubmit={onSubmit} aria-label="Publier une annonce">
+          <div className="space-y-2">
+            <Label htmlFor="news-title">Titre</Label>
+            <Input id="news-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="news-body">Texte</Label>
+            <Textarea
+              id="news-body"
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              rows={3}
+              maxLength={2000}
+            />
+          </div>
+          <div className="flex items-center justify-end gap-3">
+            {feedback && (
+              <Alert
+                variant={feedback.tone === 'error' ? 'destructive' : 'default'}
+                role={feedback.tone === 'error' ? 'alert' : 'status'}
+                className="flex-1"
+              >
+                <AlertDescription>{feedback.text}</AlertDescription>
+              </Alert>
+            )}
+            <Button type="submit" disabled={pending}>
+              Publier
+            </Button>
+          </div>
+        </form>
+      </CardContent>
     </Card>
   );
 }
