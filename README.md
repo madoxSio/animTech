@@ -48,6 +48,11 @@ Vérifier l'API directement : `curl http://localhost:8080/api/health`.
 | `SESSION_TTL_SECONDS`    | Durée de validité d'une session                                                                     | `28800` (8 h)                                          |
 | `COOKIE_SECURE`          | Cookie de session envoyé seulement en HTTPS (`true` en production)                                  | `false`                                                |
 | `SEED_ON_START`          | Charge les fixtures au démarrage si la base est vide                                                | `true`                                                 |
+| `IMAGE_STORAGE`          | Où ranger les photos : `s3` (Docker et production) ou `postgres` (API lancée hors Docker)           | `postgres` (`s3` dans Docker)                          |
+| `S3_ENDPOINT`            | Adresse du service S3 (dans Docker : `http://storage:8333`)                                         | `http://localhost:8333`                                |
+| `S3_BUCKET`              | Bucket des photos, créé au démarrage s'il n'existe pas                                              | `animtech-images`                                      |
+| `S3_ACCESS_KEY_ID`       | Identifiant S3                                                                                      | `animtech`                                             |
+| `S3_SECRET_ACCESS_KEY`   | Clé secrète S3, à changer en production                                                             | `animtech-local-secret`                                |
 | `WEB_PORT`               | Port du site sur la machine                                                                         | `8080`                                                 |
 | `TRAEFIK_DASHBOARD_PORT` | Port du tableau de bord Traefik                                                                     | `8081`                                                 |
 | `API_INTERNAL_URL`       | Adresse de l'API pour le rendu serveur de Next.js hors Docker (dans Docker : `http://api:3000`)     | `http://localhost:3000`                                |
@@ -125,4 +130,6 @@ Les fenêtres d'un même navigateur partagent leurs cookies, donc la même sessi
 
 ## Site déployé
 
-À venir.
+- Adresse : _à compléter après le premier déploiement_ (`https://<sous-domaine>.duckdns.org`)
+- Mêmes comptes de test qu'en local.
+- Chaque merge sur `main` avec une CI verte construit les images, les pousse sur GHCR et les déploie sur une VM Azure : voir [l'étape 9](docs/etapes/09-deploiement.md).
