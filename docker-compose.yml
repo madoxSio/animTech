@@ -27,6 +27,21 @@ services:
       timeout: 3s
       retries: 10
 
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    restart: unless-stopped
+    command: ['server', '-s3', '-dir=/data']
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-animtech}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-animtech-local-secret}
+    volumes:
+      - images:/data
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8333/healthz']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   api:
     build:
       context: .
@@ -42,10 +57,17 @@ services:
       SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-28800}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       SEED_ON_START: ${SEED_ON_START:-true}
+      IMAGE_STORAGE: s3
+      S3_ENDPOINT: http://storage:8333
+      S3_BUCKET: ${S3_BUCKET:-animtech-images}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-animtech}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-animtech-local-secret}
     depends_on:
       db:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      storage:
         condition: service_healthy
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/api/health || exit 1']
@@ -90,3 +112,4 @@ services:
 
 volumes:
   pgdata:
+  images:

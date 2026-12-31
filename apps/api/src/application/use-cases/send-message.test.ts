@@ -15,8 +15,7 @@ function setup(memberIds: string[]) {
     },
     listRecent: async () => [],
     listSince: async () => [],
-    saveWithImage: async () => {},
-    findImage: async () => null,
+    findById: async () => null,
     countByRoomSince: async () => new Map(),
   };
   const presence = new InMemoryPresenceStore({ r1: memberIds });

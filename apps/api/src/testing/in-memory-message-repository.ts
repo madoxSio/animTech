@@ -1,9 +1,7 @@
-import type { MessageRepository, StoredImage } from '../application/ports/message-repository.js';
+import type { MessageRepository } from '../application/ports/message-repository.js';
 import type { Message } from '../domain/chat/message.js';
 
 export class InMemoryMessageRepository implements MessageRepository {
-  readonly images = new Map<string, Uint8Array>();
-
   constructor(public messages: Message[] = []) {}
 
   private inRoom(roomId: string) {
@@ -16,16 +14,8 @@ export class InMemoryMessageRepository implements MessageRepository {
     this.messages.push(message);
   }
 
-  async saveWithImage(message: Message, bytes: Uint8Array) {
-    this.messages.push(message);
-    this.images.set(message.id, bytes);
-  }
-
-  async findImage(messageId: string): Promise<StoredImage | null> {
-    const message = this.messages.find((m) => m.id === messageId);
-    const bytes = this.images.get(messageId);
-    if (!message?.image || !bytes) return null;
-    return { roomId: message.roomId, mime: message.image.mime, bytes };
+  async findById(messageId: string) {
+    return this.messages.find((m) => m.id === messageId) ?? null;
   }
 
   async listRecent(roomId: string, limit: number) {

@@ -89,10 +89,11 @@ apps/api/
     │   │   ├── migrations/005-room-bans.ts  SQL : table room_bans, type de notification « moderation »
     │   │   ├── migrations/006-message-images.ts  SQL : type et taille de la photo sur messages, octets dans message_images
     │   │   ├── migrations/007-direct-messages.ts  SQL : table direct_messages (lu ou non), index par paire
+    │   │   ├── migrations/008-stored-images.ts  SQL : table stored_images (clé → octets), reprend les photos de 006
     │   │   ├── pg-direct-message-repository.ts   DirectMessageRepository en SQL
     │   │   ├── pg-room-ban-repository.ts   RoomBanRepository en SQL
     │   │   ├── pg-news-repository.ts, pg-notification-repository.ts, pg-follower-repository.ts
-    │   │   ├── pg-message-repository.ts MessageRepository en SQL (photo : message + octets dans une transaction)
+    │   │   ├── pg-message-repository.ts MessageRepository en SQL (le message ; la photo va dans ImageStorage)
     │   │   ├── migrations/index.ts      liste ordonnée des migrations
     │   │   ├── pg-activity-repository.ts   ActivityRepository en SQL, withLock = transaction + pg_advisory_xact_lock
     │   │   ├── pg-child-repository.ts   ChildRepository en SQL
@@ -106,6 +107,10 @@ apps/api/
     │   ├── security/
     │   │   ├── scrypt-password-hasher.ts   PasswordHasher avec scrypt (hash salé)
     │   │   └── jose-token-service.ts    TokenService avec JWT signé (librairie jose)
+    │   ├── storage/
+    │   │   ├── s3-image-storage.ts      ImageStorage sur un service S3 (SeaweedFS en local et sur la VM, AWS S3… plus tard)
+    │   │   ├── pg-image-storage.ts      ImageStorage dans Postgres (dev sans Docker)
+    │   │   └── create-image-storage.ts  choisit l'adapter selon IMAGE_STORAGE
     │   └── fixtures/
     │       ├── data.ts                  comptes de test, 21 jeunes fictifs (par âge), 5 activités, un cas par refus
     │       └── load-fixtures.ts         vide la base et insère les fixtures
@@ -242,17 +247,19 @@ e2e/
 
 ## Le reste, en bref
 
-| Élément                    | Rôle                                                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/shared`          | types communs front/back (`AuthUser`, contrats WebSocket…) ; `limits.ts` : constantes sans dépendance, importables par le front |
-| `docker-compose.yml`       | lance db, redis, api, web, traefik                                                                                              |
-| `infra/traefik/`           | règles du reverse proxy : `/api` → api, le reste → web                                                                          |
-| `Makefile`                 | raccourcis (`make up`, `make e2e`, `make seed`…)                                                                                |
-| `.github/workflows/ci.yml` | format, lint, types, tests, puis Docker + comptes de test + tests e2e                                                           |
-| `eslint.config.js`         | lint + interdit à domain/application d'importer les technos                                                                     |
-| `tsconfig.base.json`       | règles TypeScript communes                                                                                                      |
-| `.env.example`             | variables d'environnement (expliquées dans le README)                                                                           |
-| `docs/`                    | architecture, guide clean archi, journal des étapes                                                                             |
+| Élément                        | Rôle                                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/shared`              | types communs front/back (`AuthUser`, contrats WebSocket…) ; `limits.ts` : constantes sans dépendance, importables par le front |
+| `docker-compose.yml`           | lance db, redis, storage (S3), api, web, traefik : la version locale, construite depuis le code                                 |
+| `deploy/`                      | production : `docker-compose.prod.yml` (images GHCR), Traefik en HTTPS, `init-server.sh` (prépare la VM)                        |
+| `infra/traefik/`               | règles du reverse proxy : `/api` → api, le reste → web                                                                          |
+| `Makefile`                     | raccourcis (`make up`, `make e2e`, `make seed`…)                                                                                |
+| `.github/workflows/ci.yml`     | format, lint, types, tests, puis Docker + comptes de test + tests e2e                                                           |
+| `.github/workflows/deploy.yml` | après une CI verte sur main : images vers GHCR, puis déploiement SSH sur la VM Azure                                            |
+| `eslint.config.js`             | lint + interdit à domain/application d'importer les technos                                                                     |
+| `tsconfig.base.json`           | règles TypeScript communes                                                                                                      |
+| `.env.example`                 | variables d'environnement (expliquées dans le README)                                                                           |
+| `docs/`                        | architecture, guide clean archi, journal des étapes                                                                             |
 
 ## Exemple : qui appelle qui pendant une connexion
 
