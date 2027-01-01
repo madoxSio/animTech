@@ -1,3 +1,5 @@
+import type { AgeGroup, PlanItem } from '../../domain/planning/activity-plan.js';
+import { addDays, parisDay, weekStartOf } from '../../domain/planning/week.js';
 import type { Role } from '../../domain/user/user.js';
 
 export const TEST_PASSWORDS = {
@@ -114,6 +116,88 @@ export const news = () => [
     publishedAt: new Date(Date.now() - DAY),
   },
 ];
+
+type PlanFixture = {
+  author: string;
+  weekStart: string;
+  status: 'approved' | 'submitted';
+  items: Omit<PlanItem, 'id'>[];
+};
+
+export const plans = (): PlanFixture[] => {
+  const thisWeek = weekStartOf(parisDay(new Date()));
+  const nextWeek = addDays(thisWeek, 7);
+
+  const slot =
+    (weekStart: string) =>
+    (
+      weekday: number,
+      startTime: string,
+      endTime: string,
+      title: string,
+      location: string,
+      ageGroup: AgeGroup,
+      notes = '',
+    ) => ({ day: addDays(weekStart, weekday), startTime, endTime, title, location, ageGroup, notes });
+  const current = slot(thisWeek);
+  const next = slot(nextWeek);
+
+  return [
+    {
+      author: 'Léa',
+      weekStart: thisWeek,
+      status: 'approved',
+      items: [
+        current(
+          0,
+          '10:00',
+          '11:30',
+          'Fresque collective',
+          'Salle d’activités',
+          '6-11',
+          'Peinture, rouleaux, bâche',
+        ),
+        current(2, '14:00', '16:00', 'Grand jeu « Chasse au trésor »', 'Parc', 'all'),
+        current(4, '10:00', '11:00', 'Contes et marionnettes', 'Bibliothèque', '3-5'),
+      ],
+    },
+    {
+      author: 'Inès',
+      weekStart: thisWeek,
+      status: 'approved',
+      items: [
+        current(0, '14:00', '15:30', 'Tournoi de handball', 'Gymnase', '12-17'),
+        current(
+          2,
+          '10:00',
+          '11:30',
+          'Atelier pâte à sel',
+          'Salle d’activités',
+          '3-5',
+          'Farine, sel, rouleaux',
+        ),
+      ],
+    },
+    {
+      author: 'Léa',
+      weekStart: nextWeek,
+      status: 'approved',
+      items: [
+        next(1, '10:00', '11:30', 'Initiation théâtre', 'Salle polyvalente', '6-11'),
+        next(3, '14:00', '16:00', 'Jeux de société', 'Salle d’activités', 'all'),
+      ],
+    },
+    {
+      author: 'Karim',
+      weekStart: nextWeek,
+      status: 'submitted',
+      items: [
+        next(0, '14:00', '16:00', 'Tournoi de futsal', 'Gymnase', '12-17', 'Chasubles et 2 ballons'),
+        next(2, '10:00', '11:30', 'Atelier fusées à eau', 'Cour', '6-11', 'Bouteilles, bouchons, pompe'),
+      ],
+    },
+  ];
+};
 
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
 

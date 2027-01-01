@@ -2,7 +2,16 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type { PasswordHasher } from '../../application/ports/password-hasher.js';
 import { type Child, ageAt } from '../../domain/child/child.js';
-import { TEST_PASSWORDS, activities, careRecords, children, infirmaryInfo, news, users } from './data.js';
+import {
+  TEST_PASSWORDS,
+  activities,
+  careRecords,
+  children,
+  infirmaryInfo,
+  news,
+  plans,
+  users,
+} from './data.js';
 
 export async function isDatabaseEmpty(pool: pg.Pool): Promise<boolean> {
   const { rows } = await pool.query<{ count: string }>('SELECT count(*) FROM users');
@@ -59,6 +68,29 @@ export async function loadFixtures(pool: pg.Pool, hasher: PasswordHasher): Promi
         'INSERT INTO news (id, title, body, author_id, published_at) VALUES ($1, $2, $3, $4, $5)',
         [randomUUID(), n.title, n.body, userIds[0], n.publishedAt],
       );
+    }
+
+    for (const p of plans()) {
+      const planId = randomUUID();
+      await client.query(
+        `INSERT INTO activity_plans (id, author_id, week_start, status, submitted_at, reviewed_by, reviewed_at, version)
+         VALUES ($1, $2, $3, $4, now(), $5, $6, 1)`,
+        [
+          planId,
+          userIds[users.findIndex((u) => u.displayName === p.author)],
+          p.weekStart,
+          p.status,
+          p.status === 'approved' ? userIds[0] : null,
+          p.status === 'approved' ? new Date() : null,
+        ],
+      );
+      for (const i of p.items) {
+        await client.query(
+          `INSERT INTO activity_plan_items (id, plan_id, day, start_time, end_time, title, location, age_group, notes)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+          [randomUUID(), planId, i.day, i.startTime, i.endTime, i.title, i.location, i.ageGroup, i.notes],
+        );
+      }
     }
 
     await client.query(

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { AnnouncePlanChange } from './application/use-cases/announce-plan-change.js';
 import { AddFollowUp } from './application/use-cases/add-follow-up.js';
 import { Authenticate } from './application/use-cases/authenticate.js';
 import { EnrollChild } from './application/use-cases/enroll-child.js';
@@ -27,11 +28,21 @@ import { SendDirectMessage } from './application/use-cases/send-direct-message.j
 import { SendImage } from './application/use-cases/send-image.js';
 import { SendMessage } from './application/use-cases/send-message.js';
 import { TrackConnection } from './application/use-cases/track-connection.js';
+import { EditPlan } from './application/use-cases/edit-plan.js';
+import { GetTeamPlans } from './application/use-cases/get-team-plans.js';
+import { GetMyPlan } from './application/use-cases/get-my-plan.js';
+import { GetSharedPlanning } from './application/use-cases/get-shared-planning.js';
+import { ListPlansToReview } from './application/use-cases/list-plans-to-review.js';
+import { ReviewPlan } from './application/use-cases/review-plan.js';
+import { SaveMyPlan } from './application/use-cases/save-my-plan.js';
+import { SubmitMyPlan } from './application/use-cases/submit-my-plan.js';
+import { WithdrawMyPlan } from './application/use-cases/withdraw-my-plan.js';
 import { UnbanFromRoom } from './application/use-cases/unban-from-room.js';
 import { UnenrollChild } from './application/use-cases/unenroll-child.js';
 import { loadEnv } from './config/env.js';
 import { isDatabaseEmpty, loadFixtures } from './infrastructure/fixtures/load-fixtures.js';
 import { migrate } from './infrastructure/postgres/migrate.js';
+import { PgActivityPlanRepository } from './infrastructure/postgres/pg-activity-plan-repository.js';
 import { PgActivityRepository } from './infrastructure/postgres/pg-activity-repository.js';
 import { PgChildRepository } from './infrastructure/postgres/pg-child-repository.js';
 import { PgFollowerRepository } from './infrastructure/postgres/pg-follower-repository.js';
@@ -79,6 +90,7 @@ async function main(): Promise<void> {
   const followers = new PgFollowerRepository(pool);
   const bans = new PgRoomBanRepository(pool);
   const directMessages = new PgDirectMessageRepository(pool);
+  const plans = new PgActivityPlanRepository(pool);
   const infirmary = new PgInfirmaryRepository(pool);
   const presence = new RedisPresenceStore(redis);
   const tokens = new JoseTokenService(env.JWT_SECRET, env.SESSION_TTL_SECONDS);
@@ -100,6 +112,7 @@ async function main(): Promise<void> {
     randomUUID,
     clock,
   );
+  const announcePlanChange = new AnnouncePlanChange(notifications, bus, randomUUID, clock);
   const hub = new SseHub();
 
   const app = buildHttpServer({
@@ -119,6 +132,15 @@ async function main(): Promise<void> {
     publishNews: new PublishNews(news, users, notifications, bus, randomUUID, clock),
     getNotifications: new GetNotifications(notifications),
     markNotificationsRead: new MarkNotificationsRead(notifications, bus, clock),
+    getMyPlan: new GetMyPlan(plans),
+    saveMyPlan: new SaveMyPlan(plans, randomUUID),
+    submitMyPlan: new SubmitMyPlan(plans, users, announcePlanChange, clock),
+    withdrawMyPlan: new WithdrawMyPlan(plans, announcePlanChange),
+    listPlansToReview: new ListPlansToReview(plans, users),
+    reviewPlan: new ReviewPlan(plans, announcePlanChange, clock),
+    getTeamPlans: new GetTeamPlans(plans, users),
+    editPlan: new EditPlan(plans, announcePlanChange, randomUUID),
+    getSharedPlanning: new GetSharedPlanning(plans, activities, users),
     getInfirmary: new GetInfirmary(infirmary, users, clock),
     recordCare: new RecordCare(infirmary, children, users, notifications, bus, randomUUID, clock),
     addFollowUp: new AddFollowUp(infirmary, bus, randomUUID, clock),
