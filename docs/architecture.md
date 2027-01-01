@@ -57,7 +57,7 @@ main.ts connaît tout le monde
 | Canal                   | Couche                                                                                   | Rôle                                                                                                                     |
 | ----------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | WebSocket (socket.io)   | `interface/ws`                                                                           | salons : chat, présence, inscriptions, modération. Traduit un événement en cas d'usage, renvoie l'ack, diffuse à la room |
-| SSE                     | `interface/sse`                                                                          | un flux par onglet (`GET /api/events`) : actualités, notifications, tableau de bord                                      |
+| SSE                     | `interface/sse`                                                                          | un flux par onglet (`GET /api/events`) : actualités, notifications, tableau de bord, planning                            |
 | Bus d'événements        | port `application/ports/event-bus.ts`, adapter `infrastructure/redis/redis-event-bus.ts` | les cas d'usage publient, le relais SSE distribue aux bons flux                                                          |
 | Adapter Redis socket.io | `interface/ws/socket-server.ts`                                                          | une diffusion `socket.to(room)` atteint les sockets des autres instances                                                 |
 
@@ -82,3 +82,4 @@ Pour comprendre les couches pas à pas : [La clean architecture, de A à Z](clea
 7. [Bonus WebSocket : en train d'écrire, reprise après coupure, photos, messages privés](etapes/07-bonus-websocket.md)
 8. [Interface : shadcn/ui, thème clair et sombre, coque façon messagerie](etapes/08-interface.md)
 9. [Déploiement : Azure, GHCR, HTTPS, photos sur S3](etapes/09-deploiement.md)
+10. [Planning d'activités, navigation et filtres](etapes/10-planning.md)
