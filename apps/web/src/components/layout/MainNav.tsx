@@ -114,11 +114,11 @@ function TabBadge({ count }: { count: number | undefined }) {
 function NavList({
   sections,
   allViews = false,
-  onNavigate,
+  onNavigate = () => {},
 }: {
   sections: NavSection[];
   allViews?: boolean;
-  onNavigate?: (() => void) | undefined;
+  onNavigate?: () => void;
 }) {
   const pathname = usePathname();
 
@@ -165,13 +165,13 @@ function NavList({
 }
 
 function NavRow({
-  item: { href, label, icon: Icon, badge, ariaLabel, views },
+  item: { href, label, icon: Icon, badge, ariaLabel = label, views },
   active,
   onNavigate,
 }: {
   item: NavItem;
   active: boolean;
-  onNavigate: (() => void) | undefined;
+  onNavigate: () => void;
 }) {
   return (
     <Link
