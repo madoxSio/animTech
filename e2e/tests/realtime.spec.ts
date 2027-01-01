@@ -46,6 +46,7 @@ test('un message dans un de mes salons me notifie sur une autre page', async ({ 
 
 test('le tableau de bord de la direction suit le salon en direct', async ({ openAs }) => {
   const samia = await openAs(ACCOUNTS.direction);
+  await samia.getByRole('button', { name: 'Menu', exact: true }).click();
   await samia.getByRole('link', { name: 'Tableau de bord' }).click();
   const piscine = samia.getByRole('row', { name: 'Piscine' });
   const cell = (n: number) => piscine.getByRole('cell').nth(n);
@@ -72,6 +73,8 @@ test('le tableau de bord de la direction suit le salon en direct', async ({ open
 
 test('un animateur n’a accès ni au tableau de bord ni à la publication', async ({ openAs }) => {
   const lea = await openAs(ACCOUNTS.lea);
+  await lea.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(lea.getByRole('navigation', { name: 'Toutes les pages' })).toBeVisible();
   await expect(lea.getByRole('link', { name: 'Tableau de bord' })).toHaveCount(0);
   await lea.goto('/dashboard');
   await expect(lea).toHaveURL(/\/activities$/);
