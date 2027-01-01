@@ -197,6 +197,8 @@ apps/web/
     ├── app/                 ① LES ROUTES : un dossier = une URL, fichiers fins
     │   ├── layout.tsx       <html> commun, police Geist, script du thème sombre
     │   ├── icon.svg         icône d'onglet (le logo)
+    │   ├── apple-icon.png   icône du raccourci sur iPhone (180 × 180, PNG sans transparence)
+    │   ├── manifest.ts      /manifest.webmanifest : nom et icônes du raccourci Android (public/icons/)
     │   ├── page.tsx         / → redirige vers /activities
     │   ├── login/page.tsx   /login
     │   └── (app)/           groupe « connecté » (les parenthèses n'apparaissent pas dans l'URL)

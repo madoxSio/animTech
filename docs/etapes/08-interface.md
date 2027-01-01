@@ -100,7 +100,14 @@ Les hooks temps réel (`use-room`, `use-typing`, `use-enrollment`…) **n'ont pa
 - **Tableau de bord** : 4 chiffres clés, un tableau avec une jauge par activité, la liste des connectés.
 - **Messages privés** : liste de contacts avec avatar et pastille de non-lus, puis la conversation en bulles.
 
-## 6. Tests
+## 6. L'icône sur l'écran d'accueil
+
+- **iPhone** : Safari ne sait pas utiliser un SVG comme icône de raccourci. Il lui faut un PNG carré et opaque : `app/apple-icon.png`. Next.js ajoute tout seul la balise `<link rel="apple-touch-icon">`.
+- **Android** : Chrome lit `app/manifest.ts` (servi sur `/manifest.webmanifest`) et prend les PNG de `public/icons/`. La version `maskable` a plus de marge, car Android peut la découper en rond.
+- **Le piège** : le téléphone peut demander ces fichiers **sans cookie de session**. `proxy.ts` les renvoyait vers `/login`, et le téléphone recevait une page au lieu d'une image. Ils sont maintenant exclus du `matcher`.
+- Un raccourci garde l'icône du jour de sa création : après un changement, il faut le supprimer puis le recréer.
+
+## 7. Tests
 
 - Les 30 tests e2e passent sans changement de logique : ils cherchent les éléments par **rôle et libellé** (`getByRole('button', { name: 'Envoyer' })`), pas par classe CSS. Changer le design ne casse donc pas les tests.
 - Seul changement : la déconnexion passe maintenant par le menu « Mon compte ».
