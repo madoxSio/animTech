@@ -9,7 +9,7 @@ interface Props<T extends string> {
   onChange: (value: T | null) => void;
 }
 
-export function FilterChips<T extends string>({ label, options, value, onChange }: Props<T>) {
+export function ToggleChips<T extends string>({ label, options, value, onChange }: Props<T>) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
       {options.map((option) => {

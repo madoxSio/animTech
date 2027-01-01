@@ -4,7 +4,7 @@ import type { ChildListItem } from '@animtech/shared';
 import { ChevronRight, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { FilterChips } from '@/components/filters/FilterChips';
+import { ToggleChips } from '@/components/filters/ToggleChips';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { AGE_GROUPS, type AgeGroup, fullName, inAgeGroup, matchesName } from '@/lib/search';
@@ -47,9 +47,9 @@ export function ChildDirectory({ childList }: { childList: ChildListItem[] }) {
         />
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-2">
-        <FilterChips label="Âge" options={AGE_GROUPS} value={ageGroup} onChange={setAgeGroup} />
-        <FilterChips label="Inscriptions" options={ENROLLMENT} value={enrollment} onChange={setEnrollment} />
-        <FilterChips label="Dossier" options={FILES} value={file} onChange={setFile} />
+        <ToggleChips label="Âge" options={AGE_GROUPS} value={ageGroup} onChange={setAgeGroup} />
+        <ToggleChips label="Inscriptions" options={ENROLLMENT} value={enrollment} onChange={setEnrollment} />
+        <ToggleChips label="Dossier" options={FILES} value={file} onChange={setFile} />
       </div>
       <p role="status" className="text-sm text-muted-foreground">
         {results.length} jeune(s)

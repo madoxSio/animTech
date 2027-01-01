@@ -3,7 +3,7 @@
 import type { ChildOption, EnrollmentCandidate } from '@animtech/shared';
 import { Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { FilterChips } from '@/components/filters/FilterChips';
+import { ToggleChips } from '@/components/filters/ToggleChips';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AGE_GROUPS, type AgeGroup, fullName, inAgeGroup, matchesName } from '@/lib/search';
@@ -60,13 +60,13 @@ export function CandidatePicker({ candidates, pending, onEnroll }: Props) {
         />
       </form>
       <div className="flex flex-wrap gap-1.5">
-        <FilterChips
+        <ToggleChips
           label="Disponibilité"
           options={AVAILABILITY}
           value={availability}
           onChange={setAvailability}
         />
-        <FilterChips label="Âge" options={AGE_GROUPS} value={ageGroup} onChange={setAgeGroup} />
+        <ToggleChips label="Âge" options={AGE_GROUPS} value={ageGroup} onChange={setAgeGroup} />
       </div>
       <ul
         aria-label="Résultats de la recherche"
