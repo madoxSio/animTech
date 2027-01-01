@@ -8,6 +8,8 @@ import {
   LayoutDashboard,
   Megaphone,
   MessageCircle,
+  Scale,
+  Users,
 } from 'lucide-react';
 import { BottomNav, type NavSection, SideNav } from '@/components/layout/MainNav';
 import { useDirectMessages } from '@/features/messages/context/direct-messages-context';
@@ -41,6 +43,7 @@ export function AppNav({ user }: { user: AuthUser }) {
     {
       label: 'Jeunes',
       items: [
+        { href: '/children', label: 'Jeunes', icon: Users },
         {
           href: '/infirmary',
           label: 'Infirmerie',
@@ -64,6 +67,7 @@ export function AppNav({ user }: { user: AuthUser }) {
           primary: true,
         },
         { href: '/news', label: 'Actus', icon: Megaphone, primary: true },
+        { href: '/regulations', label: 'Réglementation', icon: Scale },
       ],
     },
     {

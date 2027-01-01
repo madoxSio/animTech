@@ -6,6 +6,7 @@ import {
   TEST_PASSWORDS,
   activities,
   careRecords,
+  childRecords,
   children,
   infirmaryInfo,
   news,
@@ -44,6 +45,13 @@ export async function loadFixtures(pool: pg.Pool, hasher: PasswordHasher): Promi
         [c.firstName, c.lastName, c.birthDate],
       );
       childIds.set(c.firstName, { ...c, id: rows[0]!.id, birthDate: new Date(c.birthDate) });
+    }
+
+    for (const [firstName, record] of Object.entries(childRecords)) {
+      await client.query(
+        'INSERT INTO child_records (child_id, data, updated_by, updated_at) VALUES ($1, $2, $3, now())',
+        [childIds.get(firstName)!.id, JSON.stringify(record), userIds[0]],
+      );
     }
 
     for (const a of activities()) {

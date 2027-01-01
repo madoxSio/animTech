@@ -85,7 +85,7 @@ export function ActivityRoom({ roomId, childOptions }: { roomId: string; childOp
       </Card>
 
       <div className="space-y-4">
-        <EnrollmentPanel enrollment={enrollment} childOptions={childOptions} />
+        <EnrollmentPanel activityId={roomId} enrollment={enrollment} childOptions={childOptions} />
         <MemberList members={members} action={kickAction} />
         {moderationError && (
           <Alert variant="destructive">

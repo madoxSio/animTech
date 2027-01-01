@@ -4,6 +4,7 @@ export * from './auth.js';
 export * from './health.js';
 export * from './infirmary.js';
 export * from './chat.js';
+export * from './child.js';
 export * from './direct.js';
 export * from './enrollment.js';
 export * from './planning.js';

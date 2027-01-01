@@ -3,16 +3,23 @@ import type {
   ActivitySummary,
   AuthoredPlanView,
   AuthUser,
+  ChildDocumentItem,
+  ChildFile,
+  ChildListItem,
   ChildOption,
   CareRecordItem,
   DashboardSnapshot,
   InfirmarySnapshot,
+  EnrollmentCandidate,
   NewsItem,
   NotificationItem,
   SharedPlanningView,
   TeamPlanView,
   StaffRef,
 } from '@animtech/shared';
+import type { ChildFileView } from '../../application/use-cases/get-child-file.js';
+import type { Candidate } from '../../application/use-cases/list-candidates.js';
+import type { ChildListEntry } from '../../application/use-cases/list-child-files.js';
 import type { Dashboard } from '../../application/use-cases/get-dashboard.js';
 import type { SharedPlanning } from '../../application/use-cases/get-shared-planning.js';
 import type { TeamPlan } from '../../application/use-cases/get-team-plans.js';
@@ -21,6 +28,7 @@ import type { Infirmary } from '../../application/use-cases/get-infirmary.js';
 import type { Activity } from '../../domain/activity/activity.js';
 import { type Child, ageAt } from '../../domain/child/child.js';
 import { type CareRecord, pendingCalls } from '../../domain/infirmary/care-record.js';
+import type { ChildDocument } from '../../domain/child/child-document.js';
 import type { News } from '../../domain/news/news.js';
 import type { Notification } from '../../domain/notification/notification.js';
 import type { ActivityPlan } from '../../domain/planning/activity-plan.js';
@@ -49,6 +57,39 @@ export const toChildOption = (c: Child, today: Date): ChildOption => ({
   firstName: c.firstName,
   lastName: c.lastName,
   age: ageAt(c, today),
+});
+
+export const toCandidate = (c: Candidate, today: Date): EnrollmentCandidate => ({
+  ...toChildOption(c.child, today),
+  refusal: c.refusal,
+  conflictTitle: c.conflictTitle,
+});
+
+export const toChildListItem = (e: ChildListEntry, today: Date): ChildListItem => ({
+  ...toChildOption(e.child, today),
+  upcomingCount: e.upcomingCount,
+  missing: e.missing,
+});
+
+export const toChildDocumentItem = (d: ChildDocument): ChildDocumentItem => ({
+  id: d.id,
+  kind: d.kind,
+  fileName: d.fileName,
+  size: d.size,
+  uploadedAt: d.uploadedAt.toISOString(),
+});
+
+export const toChildFile = (f: ChildFileView, today: Date): ChildFile => ({
+  child: { ...toChildOption(f.child, today), birthDate: f.child.birthDate.toISOString().slice(0, 10) },
+  record: {
+    ...f.record,
+    guardians: [...f.record.guardians],
+    pickupPersons: [...f.record.pickupPersons],
+  },
+  missing: f.missing,
+  documents: f.documents?.map(toChildDocumentItem) ?? null,
+  upcoming: f.upcoming.map(toActivitySummary),
+  past: f.past.map(toActivitySummary),
 });
 
 export const toNewsItem = (n: News): NewsItem => ({
