@@ -34,3 +34,8 @@ export interface EnrollmentPayload {
   activityId: string;
   childId: string;
 }
+
+export interface EnrollmentCandidate extends ChildOption {
+  refusal: string | null;
+  conflictTitle: string | null;
+}

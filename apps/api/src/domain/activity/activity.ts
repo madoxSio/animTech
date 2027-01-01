@@ -69,6 +69,16 @@ export class Activity {
     return this.props.capacity - this.props.enrollments.length;
   }
 
+  refusalFor(child: Child, childSchedule: readonly TimeSlot[]): EnrollmentRefusal | null {
+    if (this.props.status === 'closed') return 'ACTIVITY_CLOSED';
+    if (this.props.enrollments.some((e) => e.childId === child.id)) return 'ALREADY_ENROLLED';
+    if (this.remainingPlaces <= 0) return 'ACTIVITY_FULL';
+    if (childSchedule.some((slot) => slot.overlaps(this.props.slot))) return 'SCHEDULE_CONFLICT';
+
+    const ages = [...this.props.enrollments.map((e) => e.age), ageAt(child, this.props.slot.start)];
+    return requiredStaff(ages) > this.props.staffCount ? 'SUPERVISION_RATIO_EXCEEDED' : null;
+  }
+
   enroll(params: {
     child: Child;
     childSchedule: readonly TimeSlot[];
@@ -76,16 +86,10 @@ export class Activity {
     now: Date;
   }): Result<Enrollment, EnrollmentRefusal> {
     const { child, childSchedule, enrolledBy, now } = params;
-
-    if (this.props.status === 'closed') return fail('ACTIVITY_CLOSED');
-    if (this.props.enrollments.some((e) => e.childId === child.id)) return fail('ALREADY_ENROLLED');
-    if (this.remainingPlaces <= 0) return fail('ACTIVITY_FULL');
-    if (childSchedule.some((slot) => slot.overlaps(this.props.slot))) return fail('SCHEDULE_CONFLICT');
+    const refusal = this.refusalFor(child, childSchedule);
+    if (refusal) return fail(refusal);
 
     const age = ageAt(child, this.props.slot.start);
-    const ages = [...this.props.enrollments.map((e) => e.age), age];
-    if (requiredStaff(ages) > this.props.staffCount) return fail('SUPERVISION_RATIO_EXCEEDED');
-
     const enrollment: Enrollment = { childId: child.id, age, enrolledBy, enrolledAt: now };
     this.props.enrollments.push(enrollment);
     this.props.version += 1;

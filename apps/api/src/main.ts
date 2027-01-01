@@ -9,6 +9,15 @@ import { KickFromRoom } from './application/use-cases/kick-from-room.js';
 import { JoinRoom } from './application/use-cases/join-room.js';
 import { LeaveRoom } from './application/use-cases/leave-room.js';
 import { ListActivities } from './application/use-cases/list-activities.js';
+import {
+  AddChildDocument,
+  ReadChildDocument,
+  RemoveChildDocument,
+} from './application/use-cases/child-documents.js';
+import { GetChildFile } from './application/use-cases/get-child-file.js';
+import { ListCandidates } from './application/use-cases/list-candidates.js';
+import { ListChildFiles } from './application/use-cases/list-child-files.js';
+import { SaveChild } from './application/use-cases/save-child.js';
 import { ListChildren } from './application/use-cases/list-children.js';
 import { ListNews } from './application/use-cases/list-news.js';
 import { Login } from './application/use-cases/login.js';
@@ -29,6 +38,7 @@ import { loadEnv } from './config/env.js';
 import { isDatabaseEmpty, loadFixtures } from './infrastructure/fixtures/load-fixtures.js';
 import { migrate } from './infrastructure/postgres/migrate.js';
 import { PgActivityRepository } from './infrastructure/postgres/pg-activity-repository.js';
+import { PgChildFileRepository } from './infrastructure/postgres/pg-child-file-repository.js';
 import { PgChildRepository } from './infrastructure/postgres/pg-child-repository.js';
 import { PgFollowerRepository } from './infrastructure/postgres/pg-follower-repository.js';
 import { PgMessageRepository } from './infrastructure/postgres/pg-message-repository.js';
@@ -67,6 +77,7 @@ async function main(): Promise<void> {
   const users = new PgUserRepository(pool);
   const activities = new PgActivityRepository(pool);
   const children = new PgChildRepository(pool);
+  const childFiles = new PgChildFileRepository(pool);
   const messages = new PgMessageRepository(pool);
   const images = await createImageStorage(env, pool);
   const news = new PgNewsRepository(pool);
@@ -107,7 +118,14 @@ async function main(): Promise<void> {
     authenticate,
     listActivities: new ListActivities(activities),
     getActivity: new GetActivity(activities),
+    listCandidates: new ListCandidates(activities, children),
     listChildren: new ListChildren(children),
+    listChildFiles: new ListChildFiles(childFiles, activities, clock),
+    getChildFile: new GetChildFile(childFiles, activities, clock),
+    saveChild: new SaveChild(childFiles, randomUUID, clock),
+    addChildDocument: new AddChildDocument(childFiles, randomUUID, clock),
+    readChildDocument: new ReadChildDocument(childFiles),
+    removeChildDocument: new RemoveChildDocument(childFiles),
     getMessageImage: new GetMessageImage(messages, images, bans),
     listNews,
     publishNews: new PublishNews(news, users, notifications, bus, randomUUID, clock),
