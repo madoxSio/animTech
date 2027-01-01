@@ -2,26 +2,46 @@
 
 import type { AuthUser } from '@animtech/shared';
 import { CalendarDays, LayoutDashboard, Megaphone, MessageCircle } from 'lucide-react';
-import { MainNav, type NavItem } from '@/components/layout/MainNav';
+import { BottomNav, type NavSection, SideNav } from '@/components/layout/MainNav';
 import { useDirectMessages } from '@/features/messages/context/direct-messages-context';
 
 export function AppNav({ user }: { user: AuthUser }) {
   const { unreadTotal } = useDirectMessages();
+  const isDirection = user.role === 'direction';
 
-  const items: NavItem[] = [
-    { href: '/activities', label: 'Activités', icon: CalendarDays },
+  const sections: NavSection[] = [
     {
-      href: '/messages',
-      label: 'Messages',
-      icon: MessageCircle,
-      badge: unreadTotal,
-      ariaLabel: `Messages privés, ${unreadTotal} non lu(s)`,
+      label: 'Animation',
+      items: [{ href: '/activities', label: 'Activités', icon: CalendarDays, primary: true }],
     },
-    { href: '/news', label: 'Actus', icon: Megaphone },
-    ...(user.role === 'direction'
-      ? [{ href: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard }]
-      : []),
+    {
+      label: 'Jeunes',
+      items: [],
+    },
+    {
+      label: 'Équipe',
+      items: [
+        {
+          href: '/messages',
+          label: 'Messages',
+          icon: MessageCircle,
+          badge: unreadTotal,
+          ariaLabel: `Messages privés, ${unreadTotal} non lu(s)`,
+          primary: true,
+        },
+        { href: '/news', label: 'Actus', icon: Megaphone, primary: true },
+      ],
+    },
+    {
+      label: 'Pilotage',
+      items: isDirection ? [{ href: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard }] : [],
+    },
   ];
 
-  return <MainNav items={items} />;
+  return (
+    <>
+      <SideNav sections={sections} />
+      <BottomNav sections={sections} />
+    </>
+  );
 }
