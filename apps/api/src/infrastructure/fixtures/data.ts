@@ -114,3 +114,43 @@ export const news = () => [
     publishedAt: new Date(Date.now() - DAY),
   },
 ];
+
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
+
+export const infirmaryInfo = {
+  structureName: 'Accueil de loisirs Les Tilleuls (fictif)',
+  manager: 'Samia',
+  deputy: 'Léa',
+  careTeam: 'Toute l’équipe',
+  kitLocation: 'Salle d’activités, placard du haut',
+};
+
+export const careRecords = () => [
+  {
+    child: 'Jade',
+    author: 'Karim',
+    occurredAt: hoursAgo(2),
+    circumstances: 'Chute en courant dans la cour, coup au front.',
+    care: 'Poche de froid 10 minutes, enfant gardée au calme sous surveillance.',
+    alert: true,
+    followUps: [{ author: 'Karim', kind: 'samu_called', text: 'Avis médical : surveillance sur place.' }],
+  },
+  {
+    child: 'Noah',
+    author: 'Léa',
+    occurredAt: hoursAgo(5),
+    circumstances: 'Genou éraflé pendant le match.',
+    care: 'Lavage à l’eau et au savon, pansement.',
+    alert: false,
+    followUps: [],
+  },
+  {
+    child: 'Sofia',
+    author: 'Léa',
+    occurredAt: hoursAgo(24 * 6),
+    circumstances: 'Saignement de nez spontané pendant le goûter.',
+    care: 'Assise, tête penchée en avant, narines pincées 10 minutes. Arrêt du saignement.',
+    alert: false,
+    followUps: [{ author: 'Léa', kind: 'family_informed', text: 'Dit à la famille au départ du soir.' }],
+  },
+];

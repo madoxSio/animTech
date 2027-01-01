@@ -5,7 +5,8 @@ export type AppEvent =
   | { type: 'news.published'; news: News }
   | { type: 'notification.created'; notification: Notification }
   | { type: 'notifications.read'; userId: string }
-  | { type: 'dashboard.stale' };
+  | { type: 'dashboard.stale' }
+  | { type: 'infirmary.changed' };
 
 export interface EventBus {
   publish(event: AppEvent): Promise<void>;

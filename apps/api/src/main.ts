@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { AddFollowUp } from './application/use-cases/add-follow-up.js';
 import { Authenticate } from './application/use-cases/authenticate.js';
 import { EnrollChild } from './application/use-cases/enroll-child.js';
 import { GetActivity } from './application/use-cases/get-activity.js';
@@ -15,6 +16,9 @@ import { Login } from './application/use-cases/login.js';
 import { MarkNotificationsRead } from './application/use-cases/mark-notifications-read.js';
 import { PublishNews } from './application/use-cases/publish-news.js';
 import { ReportRoomActivity } from './application/use-cases/report-room-activity.js';
+import { GetInfirmary } from './application/use-cases/get-infirmary.js';
+import { RecordCare } from './application/use-cases/record-care.js';
+import { UpdateInfirmaryInfo } from './application/use-cases/update-infirmary-info.js';
 import { GetMessageImage } from './application/use-cases/get-message-image.js';
 import { GetConversation } from './application/use-cases/get-conversation.js';
 import { ListContacts } from './application/use-cases/list-contacts.js';
@@ -35,6 +39,7 @@ import { PgMessageRepository } from './infrastructure/postgres/pg-message-reposi
 import { PgNewsRepository } from './infrastructure/postgres/pg-news-repository.js';
 import { PgNotificationRepository } from './infrastructure/postgres/pg-notification-repository.js';
 import { PgDirectMessageRepository } from './infrastructure/postgres/pg-direct-message-repository.js';
+import { PgInfirmaryRepository } from './infrastructure/postgres/pg-infirmary-repository.js';
 import { PgRoomBanRepository } from './infrastructure/postgres/pg-room-ban-repository.js';
 import { PgUserRepository } from './infrastructure/postgres/pg-user-repository.js';
 import { createPgPool } from './infrastructure/postgres/pool.js';
@@ -74,6 +79,7 @@ async function main(): Promise<void> {
   const followers = new PgFollowerRepository(pool);
   const bans = new PgRoomBanRepository(pool);
   const directMessages = new PgDirectMessageRepository(pool);
+  const infirmary = new PgInfirmaryRepository(pool);
   const presence = new RedisPresenceStore(redis);
   const tokens = new JoseTokenService(env.JWT_SECRET, env.SESSION_TTL_SECONDS);
   const hasher = new ScryptPasswordHasher();
@@ -113,6 +119,10 @@ async function main(): Promise<void> {
     publishNews: new PublishNews(news, users, notifications, bus, randomUUID, clock),
     getNotifications: new GetNotifications(notifications),
     markNotificationsRead: new MarkNotificationsRead(notifications, bus, clock),
+    getInfirmary: new GetInfirmary(infirmary, users, clock),
+    recordCare: new RecordCare(infirmary, children, users, notifications, bus, randomUUID, clock),
+    addFollowUp: new AddFollowUp(infirmary, bus, randomUUID, clock),
+    updateInfirmaryInfo: new UpdateInfirmaryInfo(infirmary, bus),
     getDashboard,
     trackConnection: new TrackConnection(presence, bus),
     hub,
