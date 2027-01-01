@@ -16,6 +16,8 @@ export async function login(page: Page, account: Account): Promise<void> {
   await expect(page).toHaveURL(/\/activities$/);
 }
 
+export { expect };
+
 export const test = base.extend<{ openAs: (account: Account) => Promise<Page> }>({
   openAs: async ({ browser }, use) => {
     const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
