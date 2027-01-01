@@ -8,7 +8,11 @@ import '@/styles/globals.css';
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
-export const metadata: Metadata = { title: 'animTech', description: 'Le temps réel des équipes d’animation' };
+export const metadata: Metadata = {
+  title: 'animTech',
+  description: 'Le temps réel des équipes d’animation',
+  appleWebApp: { title: 'animTech' },
+};
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
