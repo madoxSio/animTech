@@ -30,6 +30,8 @@ export function forwardEventsToSse(
         return hub.toUser(event.notification.userId, 'notification', toNotificationItem(event.notification));
       case 'notifications.read':
         return hub.toUser(event.userId, 'notifications:read', {});
+      case 'planning.changed':
+        return hub.toAll('planning:changed', { weekStart: event.weekStart });
       case 'infirmary.changed':
         return hub.toAll('infirmary:changed', {});
       case 'dashboard.stale':

@@ -82,7 +82,7 @@ make up && make e2e             # tests de bout en bout (2 navigateurs)
 
 ## Fixtures et comptes de test
 
-Les fixtures (4 comptes, 21 jeunes fictifs, 5 activités) sont **chargées automatiquement** au premier démarrage, quand la base est vide (`SEED_ON_START=true`). Les dates des activités et les âges des jeunes sont calculés à partir du jour du chargement : relance `make seed` avant une démo pour repartir sur des activités à venir.
+Les fixtures (4 comptes, 21 jeunes fictifs, 5 activités, 4 plannings) sont **chargées automatiquement** au premier démarrage, quand la base est vide (`SEED_ON_START=true`). Les dates des activités et les âges des jeunes sont calculés à partir du jour du chargement : relance `make seed` avant une démo pour repartir sur des activités à venir.
 
 Pour remettre la base à zéro avec les fixtures :
 
@@ -120,6 +120,8 @@ Les fenêtres d'un même navigateur partagent leurs cookies, donc la même sessi
 | Infirmerie (menu)       | Léa note un soin avec un signe d'alerte                    | la direction est notifiée, « À prévenir » reste rouge jusqu'à l'appel  |
 | Piscine                 | chercher « benali »                                        | « Déjà sur Sortie accrobranche » s'affiche avant même d'essayer        |
 | Sortie cinéma           | —                                                          | inscriptions closes, pas de formulaire                                 |
+
+Planning : Karim a un planning en attente pour la semaine suivante. Connecte-toi en direction, ouvre **Planning > À valider**, valide-le : il apparaît en direct dans le planning de la semaine des autres.
 
 ### Bonus à montrer
 

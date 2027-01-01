@@ -3,6 +3,7 @@
 import type { AuthUser } from '@animtech/shared';
 import {
   CalendarDays,
+  CalendarRange,
   HeartPulse,
   LayoutDashboard,
   Megaphone,
@@ -20,7 +21,24 @@ export function AppNav({ user }: { user: AuthUser }) {
   const sections: NavSection[] = [
     {
       label: 'Animation',
-      items: [{ href: '/activities', label: 'Activités', icon: CalendarDays, primary: true }],
+      items: [
+        { href: '/activities', label: 'Activités', icon: CalendarDays, primary: true },
+        {
+          href: '/planning',
+          label: 'Planning',
+          icon: CalendarRange,
+          primary: true,
+          views: [
+            { href: '/planning', label: 'Semaine' },
+            ...(isDirection
+              ? [
+                  { href: '/planning/team', label: 'Par animateur' },
+                  { href: '/planning/review', label: 'À valider' },
+                ]
+              : [{ href: '/planning/mine', label: 'Mon planning' }]),
+          ],
+        },
+      ],
     },
     {
       label: 'Jeunes',

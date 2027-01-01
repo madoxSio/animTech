@@ -36,6 +36,9 @@ apps/api/
     │   ├── moderation/room-ban.ts       decideKick() : direction seulement, pas soi-même, pas la direction
     │   ├── news/news.ts                 createNews() : titre et texte obligatoires, longueurs max
     │   ├── notification/notification.ts createNotification() : non lue, texte raccourci si trop long
+    │   ├── planning/
+    │   │   ├── activity-plan.ts         entité ActivityPlan : créneaux, envoi, validation, renvoi, qui peut modifier quoi
+    │   │   └── week.ts                  semaine du lundi au dimanche, jour à l'heure de Paris
     │   └── user/user.ts                 type User + rôles 'animateur' | 'direction'
     │
     ├── application/                     ② CE QU'ON PEUT FAIRE — n'importe que domain
@@ -53,6 +56,7 @@ apps/api/
     │   │   ├── news-repository.ts       save, listRecent
     │   │   ├── notification-repository.ts   saveMany, listForUser, unreadCount, markAllRead
     │   │   ├── follower-repository.ts   follow, unfollow, followers (les salons « à moi »)
+    │   │   ├── activity-plan-repository.ts   findById, findByAuthorAndWeek, list, save (false si version dépassée)
     │   │   ├── infirmary-repository.ts  save, addFollowUp, findById, listAll, listForStaff, findInfo, saveInfo
     │   │   ├── room-ban-repository.ts   save, remove, isBanned, bannedUserIds
     │   │   └── clock.ts, id-generator.ts   l'heure et les ids, remplaçables dans les tests
@@ -87,6 +91,14 @@ apps/api/
     │       ├── get-dashboard.ts         activités + présents + messages du jour + connectés
     │       ├── kick-from-room.ts        exclure : décision du domaine, retrait de la présence et des abonnés, notification
     │       ├── unban-from-room.ts       réintégrer (direction seulement)
+    │       ├── get-my-plan.ts, save-my-plan.ts   lire et enregistrer le brouillon de l'animateur
+    │       ├── submit-my-plan.ts, withdraw-my-plan.ts   envoyer à la direction, reprendre
+    │       ├── review-plan.ts           direction : valider, ou demander une modification avec un motif
+    │       ├── edit-plan.ts             direction : modifier un planning envoyé ou validé
+    │       ├── get-shared-planning.ts   planning d'une semaine : validés (+ envoyés pour la direction) + activités
+    │       ├── get-team-plans.ts        direction : un planning (ou rien) par animateur
+    │       ├── list-plans-to-review.ts  direction : les plannings en attente
+    │       ├── announce-plan-change.ts  notifications + événement planning.changed
     │       ├── get-infirmary.ts         le carnet, limité à ce que la personne a le droit de voir
     │       ├── record-care.ts           noter un soin, prévenir la direction
     │       ├── add-follow-up.ts         compléter un soin : SAMU, pompiers, famille, note
@@ -105,6 +117,8 @@ apps/api/
     │   │   ├── migrations/006-message-images.ts  SQL : type et taille de la photo sur messages, octets dans message_images
     │   │   ├── migrations/007-direct-messages.ts  SQL : table direct_messages (lu ou non), index par paire
     │   │   ├── migrations/008-stored-images.ts  SQL : table stored_images (clé → octets), reprend les photos de 006
+    │   │   ├── migrations/010-activity-plans.ts  SQL : tables activity_plans et activity_plan_items, notification « planning »
+    │   │   ├── pg-activity-plan-repository.ts   ActivityPlanRepository en SQL, version vérifiée à l'écriture
     │   │   ├── migrations/011-infirmary.ts  SQL : tables care_records, care_follow_ups, infirmary_info
     │   │   ├── pg-infirmary-repository.ts  InfirmaryRepository en SQL
     │   │   ├── pg-direct-message-repository.ts   DirectMessageRepository en SQL
@@ -144,6 +158,7 @@ apps/api/
     │           ├── child.routes.ts      GET /api/children
     │           ├── message.routes.ts    GET /api/messages/:id/image (la photo, avec contrôle d'accès)
     │           ├── news.routes.ts       GET /api/news, POST /api/news (direction)
+    │           ├── planning.routes.ts   GET /api/planning/:week, /api/plans/… (brouillon, envoi, validation)
     │           ├── infirmary.routes.ts  GET /api/infirmary, POST records et follow-ups, PUT info (direction)
     │           ├── notification.routes.ts   GET /api/notifications, POST /api/notifications/read
     │           └── dashboard.routes.ts  GET /api/dashboard (direction)
@@ -190,6 +205,7 @@ apps/web/
     │       │   ├── page.tsx         /activities : liste rendue côté serveur
     │       │   └── [id]/page.tsx    /activities/:id : activité + jeunes côté serveur, salon côté client
     │       ├── news/page.tsx        /news : actus côté serveur, puis en direct ; formulaire pour la direction
+    │       ├── planning/            /planning (semaine), /planning/mine (animateur), /planning/team et /planning/review (direction)
     │       ├── infirmary/page.tsx   /infirmary : le carnet des soins
     │       ├── infirmary/guides/page.tsx   /infirmary/guides : les fiches réflexes
     │       ├── messages/page.tsx    /messages : les contacts et leurs non-lus
@@ -199,8 +215,9 @@ apps/web/
     ├── components/          ② LES BRIQUES GÉNÉRIQUES : ne connaissent aucun métier
     │   ├── ui/              composants shadcn/ui copiés dans le projet : button, card, badge, input, label, avatar,
     │   │                    alert, popover, dropdown-menu, progress, skeleton, textarea, tooltip, tabs, sheet…
-    │   ├── layout/          AppShell (structure), MainNav (onglets), Logo, UserMenu, PageHeader, Toast,
+    │   ├── layout/          AppShell (structure), MainNav (sidebar, barre du bas, menu mobile), Logo, UserMenu, PageHeader, Toast,
     │   │                    ConnectionBanner (« Connexion perdue… »), theme.ts (clair / sombre)
+    │   ├── filters/         FilterChips (pastilles), FilterSelect (liste déroulante)
     │   └── chat/            ChatBubble (bulle de message), ChatScroller (liste qui défile vers le bas)
     │
     ├── features/            ③ LE CODE PAR FONCTIONNALITÉ : composants + hooks du métier
@@ -208,7 +225,11 @@ apps/web/
     │   │   ├── components/  LoginForm
     │   │   └── context/     user-context : l'utilisateur courant pour les composants client
     │   ├── activities/
-    │   │   └── components/  ActivityCard
+    │   │   └── components/  ActivityCard, ActivityBrowser (filtres par jour, état, nom)
+    │   ├── planning/
+    │   │   ├── components/  WeekBoard (grille), WeekExplorer (filtres), PlanItemsBoard (modifier), PlanEditor, TeamPlans, PlanCard…
+    │   │   ├── hooks/       use-plan-action : appel HTTP, erreur, rafraîchissement
+    │   │   └── lib/         libellés et conversion vers les cartes de la grille
     │   ├── room/
     │   │   ├── components/  ActivityRoom (assemble la page), MemberList, MessageList, MessageForm (texte + photo),
     │   │   │                TypingIndicator, RecoveryNotice (« Reconnecté : 2 messages rattrapés »)
@@ -225,12 +246,12 @@ apps/web/
     │   │   ├── context/     DirectMessagesProvider : contacts, non-lus, dernier message reçu (toutes les pages)
     │   │   ├── hooks/       use-conversation : historique, écoute, envoi, lecture
     │   │   └── components/  ContactList, ConversationView, DirectMessageToast
+    │   ├── navigation/components/  AppNav : les sections et onglets selon le rôle, le badge des non-lus
     │   ├── infirmary/
     │   │   ├── guides.ts    contenu des fiches réflexes
     │   │   ├── errors.ts    code de refus → phrase affichée
     │   │   ├── hooks/       use-infirmary : le carnet, rechargé quand l’API signale un changement
     │   │   └── components/  InfirmaryView, CareForm, CareFilters, CareTable, FollowUpPanel, EmergencyCard, InfoCard, GuideCard
-    │   ├── navigation/components/  AppNav : les onglets, le badge des non-lus, l'onglet direction
     │   └── moderation/
     │       ├── hooks/       use-moderation : exclure, réintégrer, liste des exclus
     │       └── components/  KickButton (motif + confirmation), BannedList
