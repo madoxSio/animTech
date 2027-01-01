@@ -5,17 +5,22 @@ import type {
   ChildFile,
   ChildListItem,
   ChildOption,
+  CareRecordItem,
   DashboardSnapshot,
+  InfirmarySnapshot,
   EnrollmentCandidate,
   NewsItem,
   NotificationItem,
+  StaffRef,
 } from '@animtech/shared';
 import type { ChildFileView } from '../../application/use-cases/get-child-file.js';
 import type { Candidate } from '../../application/use-cases/list-candidates.js';
 import type { ChildListEntry } from '../../application/use-cases/list-child-files.js';
 import type { Dashboard } from '../../application/use-cases/get-dashboard.js';
+import type { Infirmary } from '../../application/use-cases/get-infirmary.js';
 import type { Activity } from '../../domain/activity/activity.js';
 import { type Child, ageAt } from '../../domain/child/child.js';
+import { type CareRecord, pendingCalls } from '../../domain/infirmary/care-record.js';
 import type { ChildDocument } from '../../domain/child/child-document.js';
 import type { News } from '../../domain/news/news.js';
 import type { Notification } from '../../domain/notification/notification.js';
@@ -104,3 +109,30 @@ export const toDashboardSnapshot = (d: Dashboard): DashboardSnapshot => ({
     messagesToday: r.messagesToday,
   })),
 });
+
+const toCareRecordItem = (r: CareRecord, staff: (id: string) => StaffRef): CareRecordItem => ({
+  id: r.id,
+  childId: r.childId,
+  occurredAt: r.occurredAt.toISOString(),
+  recordedBy: staff(r.recordedBy),
+  circumstances: r.circumstances,
+  care: r.care,
+  medication: r.medication,
+  alert: r.alert,
+  followUps: r.followUps.map((f) => ({
+    id: f.id,
+    kind: f.kind,
+    text: f.text,
+    author: staff(f.authorId),
+    createdAt: f.createdAt.toISOString(),
+  })),
+  pendingCalls: pendingCalls(r),
+});
+
+export const toInfirmarySnapshot = (i: Infirmary): InfirmarySnapshot => {
+  const byId = new Map(
+    i.staff.map((u): [string, StaffRef] => [u.id, { id: u.id, displayName: u.displayName }]),
+  );
+  const staff = (id: string) => byId.get(id) ?? { id, displayName: 'Inconnu' };
+  return { info: i.info, records: i.records.map((r) => toCareRecordItem(r, staff)) };
+};

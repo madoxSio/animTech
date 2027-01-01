@@ -1,7 +1,15 @@
 'use client';
 
 import type { AuthUser } from '@animtech/shared';
-import { CalendarDays, LayoutDashboard, Megaphone, MessageCircle, Scale, Users } from 'lucide-react';
+import {
+  CalendarDays,
+  HeartPulse,
+  LayoutDashboard,
+  Megaphone,
+  MessageCircle,
+  Scale,
+  Users,
+} from 'lucide-react';
 import { BottomNav, type NavSection, SideNav } from '@/components/layout/MainNav';
 import { useDirectMessages } from '@/features/messages/context/direct-messages-context';
 
@@ -16,7 +24,18 @@ export function AppNav({ user }: { user: AuthUser }) {
     },
     {
       label: 'Jeunes',
-      items: [{ href: '/children', label: 'Jeunes', icon: Users }],
+      items: [
+        { href: '/children', label: 'Jeunes', icon: Users },
+        {
+          href: '/infirmary',
+          label: 'Infirmerie',
+          icon: HeartPulse,
+          views: [
+            { href: '/infirmary', label: 'Carnet' },
+            { href: '/infirmary/guides', label: 'Fiches réflexes' },
+          ],
+        },
+      ],
     },
     {
       label: 'Équipe',

@@ -13,5 +13,8 @@ const time = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digi
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
 export const formatTime = (iso: string) => time.format(new Date(iso));
 
-const day = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' });
-export const formatDay = (isoDate: string) => day.format(new Date(isoDate));
+const day = new Intl.DateTimeFormat('sv-SE', { timeZone: TIME_ZONE });
+export const toDayKey = (iso: string) => day.format(new Date(iso));
+
+const longDay = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' });
+export const formatDay = (isoDate: string) => longDay.format(new Date(isoDate));

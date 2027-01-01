@@ -2,6 +2,7 @@ export * from './activity.js';
 export * from './api-error.js';
 export * from './auth.js';
 export * from './health.js';
+export * from './infirmary.js';
 export * from './chat.js';
 export * from './child.js';
 export * from './direct.js';

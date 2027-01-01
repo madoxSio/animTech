@@ -117,6 +117,7 @@ Les fenêtres d'un même navigateur partagent leurs cookies, donc la même sessi
 | Piscine                 | inscrire Lina                                              | refus : déjà inscrite sur l'accrobranche au même moment                |
 | Atelier cuisine         | inscrire un jeune (1 place restante), à deux en même temps | un seul accepté, l'autre reçoit « Complet »                            |
 | Éveil musical (3-5 ans) | inscrire Ismaël                                            | refus : taux d'encadrement dépassé (1 animateur pour 8 moins de 6 ans) |
+| Infirmerie (menu)       | Léa note un soin avec un signe d'alerte                    | la direction est notifiée, « À prévenir » reste rouge jusqu'à l'appel  |
 | Piscine                 | chercher « benali »                                        | « Déjà sur Sortie accrobranche » s'affiche avant même d'essayer        |
 | Sortie cinéma           | —                                                          | inscriptions closes, pas de formulaire                                 |
 

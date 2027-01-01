@@ -28,6 +28,9 @@ apps/api/
     │   │   └── image.ts                 inspectImage() : format reconnu par les premiers octets (PNG, JPEG, WebP, GIF), 1 Mo max
     │   ├── direct/direct-message.ts     createDirectMessage() : pas à soi-même, ni vide, ni trop long
     │   ├── child/child.ts               type Child + ageAt(enfant, date)
+    │   ├── infirmary/
+    │   │   ├── care-record.ts           createCareRecord(), pendingCalls() (qui reste à appeler), canView() (qui voit quoi)
+    │   │   └── infirmary-info.ts        responsable, trousse de secours… : textes nettoyés, longueur max
     │   ├── child/child-record.ts        fiche : validation, pièces manquantes, version allégée
     │   ├── child/child-document.ts      pièce jointe : type réel du fichier, taille
     │   ├── moderation/room-ban.ts       decideKick() : direction seulement, pas soi-même, pas la direction
@@ -50,6 +53,7 @@ apps/api/
     │   │   ├── news-repository.ts       save, listRecent
     │   │   ├── notification-repository.ts   saveMany, listForUser, unreadCount, markAllRead
     │   │   ├── follower-repository.ts   follow, unfollow, followers (les salons « à moi »)
+    │   │   ├── infirmary-repository.ts  save, addFollowUp, findById, listAll, listForStaff, findInfo, saveInfo
     │   │   ├── room-ban-repository.ts   save, remove, isBanned, bannedUserIds
     │   │   └── clock.ts, id-generator.ts   l'heure et les ids, remplaçables dans les tests
     │   └── use-cases/                   une action = une classe avec execute()
@@ -83,6 +87,10 @@ apps/api/
     │       ├── get-dashboard.ts         activités + présents + messages du jour + connectés
     │       ├── kick-from-room.ts        exclure : décision du domaine, retrait de la présence et des abonnés, notification
     │       ├── unban-from-room.ts       réintégrer (direction seulement)
+    │       ├── get-infirmary.ts         le carnet, limité à ce que la personne a le droit de voir
+    │       ├── record-care.ts           noter un soin, prévenir la direction
+    │       ├── add-follow-up.ts         compléter un soin : SAMU, pompiers, famille, note
+    │       ├── update-infirmary-info.ts informations de la structure (direction seulement)
     │       └── get-health.ts            état de Postgres et Redis
     │
     ├── infrastructure/                  ③ LES TECHNOS — implémentent les ports
@@ -97,6 +105,8 @@ apps/api/
     │   │   ├── migrations/006-message-images.ts  SQL : type et taille de la photo sur messages, octets dans message_images
     │   │   ├── migrations/007-direct-messages.ts  SQL : table direct_messages (lu ou non), index par paire
     │   │   ├── migrations/008-stored-images.ts  SQL : table stored_images (clé → octets), reprend les photos de 006
+    │   │   ├── migrations/011-infirmary.ts  SQL : tables care_records, care_follow_ups, infirmary_info
+    │   │   ├── pg-infirmary-repository.ts  InfirmaryRepository en SQL
     │   │   ├── pg-direct-message-repository.ts   DirectMessageRepository en SQL
     │   │   ├── pg-room-ban-repository.ts   RoomBanRepository en SQL
     │   │   ├── pg-news-repository.ts, pg-notification-repository.ts, pg-follower-repository.ts
@@ -134,6 +144,7 @@ apps/api/
     │           ├── child.routes.ts      GET /api/children
     │           ├── message.routes.ts    GET /api/messages/:id/image (la photo, avec contrôle d'accès)
     │           ├── news.routes.ts       GET /api/news, POST /api/news (direction)
+    │           ├── infirmary.routes.ts  GET /api/infirmary, POST records et follow-ups, PUT info (direction)
     │           ├── notification.routes.ts   GET /api/notifications, POST /api/notifications/read
     │           └── dashboard.routes.ts  GET /api/dashboard (direction)
     │   ├── ws/
@@ -179,6 +190,8 @@ apps/web/
     │       │   ├── page.tsx         /activities : liste rendue côté serveur
     │       │   └── [id]/page.tsx    /activities/:id : activité + jeunes côté serveur, salon côté client
     │       ├── news/page.tsx        /news : actus côté serveur, puis en direct ; formulaire pour la direction
+    │       ├── infirmary/page.tsx   /infirmary : le carnet des soins
+    │       ├── infirmary/guides/page.tsx   /infirmary/guides : les fiches réflexes
     │       ├── messages/page.tsx    /messages : les contacts et leurs non-lus
     │       ├── messages/[userId]/page.tsx   /messages/:id : la conversation privée
     │       └── dashboard/page.tsx   /dashboard : direction seulement
@@ -212,6 +225,11 @@ apps/web/
     │   │   ├── context/     DirectMessagesProvider : contacts, non-lus, dernier message reçu (toutes les pages)
     │   │   ├── hooks/       use-conversation : historique, écoute, envoi, lecture
     │   │   └── components/  ContactList, ConversationView, DirectMessageToast
+    │   ├── infirmary/
+    │   │   ├── guides.ts    contenu des fiches réflexes
+    │   │   ├── errors.ts    code de refus → phrase affichée
+    │   │   ├── hooks/       use-infirmary : le carnet, rechargé quand l’API signale un changement
+    │   │   └── components/  InfirmaryView, CareForm, CareFilters, CareTable, FollowUpPanel, EmergencyCard, InfoCard, GuideCard
     │   ├── navigation/components/  AppNav : les onglets, le badge des non-lus, l'onglet direction
     │   └── moderation/
     │       ├── hooks/       use-moderation : exclure, réintégrer, liste des exclus
@@ -249,6 +267,7 @@ e2e/
     ├── moderation.spec.ts   exclusion en direct, retour refusé, réintégration, boutons invisibles pour un animateur
     ├── typing-recovery.spec.ts   « en train d'écrire », coupure simulée puis rattrapage des messages manqués
     ├── images.spec.ts       photo vue par tout le salon, refus d'un fichier texte et d'un faux PNG
+    ├── infirmary.spec.ts    signe d'alerte en direct, médicament refusé, droits d'accès, filtre, fiche réflexe
     └── direct-messages.spec.ts   message privé sur 2 onglets, lecture synchronisée, confidentialité
 ```
 

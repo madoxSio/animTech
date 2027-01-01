@@ -2,7 +2,16 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type { PasswordHasher } from '../../application/ports/password-hasher.js';
 import { type Child, ageAt } from '../../domain/child/child.js';
-import { TEST_PASSWORDS, activities, childRecords, children, news, users } from './data.js';
+import {
+  activities,
+  careRecords,
+  childRecords,
+  children,
+  infirmaryInfo,
+  news,
+  TEST_PASSWORDS,
+  users,
+} from './data.js';
 
 export async function isDatabaseEmpty(pool: pg.Pool): Promise<boolean> {
   const { rows } = await pool.query<{ count: string }>('SELECT count(*) FROM users');
@@ -13,7 +22,9 @@ export async function loadFixtures(pool: pg.Pool, hasher: PasswordHasher): Promi
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query('TRUNCATE enrollments, activities, children, users RESTART IDENTITY CASCADE');
+    await client.query(
+      'TRUNCATE enrollments, activities, children, users, infirmary_info RESTART IDENTITY CASCADE',
+    );
 
     const userIds: string[] = [];
     for (const u of users) {
@@ -64,6 +75,42 @@ export async function loadFixtures(pool: pg.Pool, hasher: PasswordHasher): Promi
         'INSERT INTO news (id, title, body, author_id, published_at) VALUES ($1, $2, $3, $4, $5)',
         [randomUUID(), n.title, n.body, userIds[0], n.publishedAt],
       );
+    }
+
+    await client.query(
+      `INSERT INTO infirmary_info (structure_name, manager, deputy, care_team, kit_location)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        infirmaryInfo.structureName,
+        infirmaryInfo.manager,
+        infirmaryInfo.deputy,
+        infirmaryInfo.careTeam,
+        infirmaryInfo.kitLocation,
+      ],
+    );
+    const staffId = (name: string) => userIds[users.findIndex((u) => u.displayName === name)];
+    for (const c of careRecords()) {
+      const recordId = randomUUID();
+      await client.query(
+        `INSERT INTO care_records (id, child_id, occurred_at, recorded_at, recorded_by, circumstances, care, alert)
+         VALUES ($1, $2, $3, $3, $4, $5, $6, $7)`,
+        [
+          recordId,
+          childIds.get(c.child)!.id,
+          c.occurredAt,
+          staffId(c.author),
+          c.circumstances,
+          c.care,
+          c.alert,
+        ],
+      );
+      for (const f of c.followUps) {
+        await client.query(
+          `INSERT INTO care_follow_ups (id, record_id, kind, text, author_id, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [randomUUID(), recordId, f.kind, f.text, staffId(f.author), c.occurredAt],
+        );
+      }
     }
 
     await client.query('COMMIT');

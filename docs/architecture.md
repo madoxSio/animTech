@@ -82,4 +82,5 @@ Pour comprendre les couches pas à pas : [La clean architecture, de A à Z](clea
 7. [Bonus WebSocket : en train d'écrire, reprise après coupure, photos, messages privés](etapes/07-bonus-websocket.md)
 8. [Interface : shadcn/ui, thème clair et sombre, coque façon messagerie](etapes/08-interface.md)
 9. [Déploiement : Azure, GHCR, HTTPS, photos sur S3](etapes/09-deploiement.md)
-10. [Jeunes : recherche, fiche complète, pièces jointes, inscription plus rapide, réglementation](etapes/12-jeunes-reglementation.md)
+10. [Infirmerie : carnet des soins et fiches réflexes](etapes/11-infirmerie.md)
+11. [Jeunes : recherche, fiche complète, pièces jointes, inscription plus rapide, réglementation](etapes/12-jeunes-reglementation.md)
