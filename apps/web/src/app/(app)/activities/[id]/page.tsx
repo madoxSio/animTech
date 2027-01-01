@@ -32,6 +32,9 @@ export default async function ActivityRoomPage({ params }: { params: Promise<{ i
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <CalendarDays className="size-4" /> {formatDateTime(activity.startsAt)}
         </p>
+        <a href="#inscriptions" className="text-sm font-medium text-primary hover:underline lg:hidden">
+          Aller aux inscriptions ↓
+        </a>
       </div>
       <ActivityRoom key={activity.id} roomId={activity.id} childOptions={childOptions} />
     </section>

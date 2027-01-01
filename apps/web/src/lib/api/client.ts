@@ -11,7 +11,7 @@ export class HttpError extends Error {
 
 export async function http<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body) headers.set('content-type', 'application/json');
+  if (init.body && !headers.has('content-type')) headers.set('content-type', 'application/json');
   const res = await fetch(`/api${path}`, { credentials: 'same-origin', ...init, headers });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as ApiErrorBody | null;
