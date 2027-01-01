@@ -34,6 +34,7 @@ export const toActivitySummary = (a: Activity): ActivitySummary => ({
 export const toChildOption = (c: Child, today: Date): ChildOption => ({
   id: c.id,
   firstName: c.firstName,
+  lastName: c.lastName,
   age: ageAt(c, today),
 });
 

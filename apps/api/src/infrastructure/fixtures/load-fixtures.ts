@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type { PasswordHasher } from '../../application/ports/password-hasher.js';
-import { ageAt } from '../../domain/child/child.js';
+import { type Child, ageAt } from '../../domain/child/child.js';
 import { TEST_PASSWORDS, activities, children, news, users } from './data.js';
 
 export async function isDatabaseEmpty(pool: pg.Pool): Promise<boolean> {
@@ -26,13 +26,13 @@ export async function loadFixtures(pool: pg.Pool, hasher: PasswordHasher): Promi
     }
     const enrolledBy = userIds[1]!;
 
-    const childIds = new Map<string, { id: string; birthDate: Date }>();
+    const childIds = new Map<string, Child>();
     for (const c of children) {
       const { rows } = await client.query<{ id: string }>(
-        'INSERT INTO children (first_name, birth_date) VALUES ($1, $2) RETURNING id',
-        [c.firstName, c.birthDate],
+        'INSERT INTO children (first_name, last_name, birth_date) VALUES ($1, $2, $3) RETURNING id',
+        [c.firstName, c.lastName, c.birthDate],
       );
-      childIds.set(c.firstName, { id: rows[0]!.id, birthDate: new Date(c.birthDate) });
+      childIds.set(c.firstName, { ...c, id: rows[0]!.id, birthDate: new Date(c.birthDate) });
     }
 
     for (const a of activities()) {
@@ -43,7 +43,7 @@ export async function loadFixtures(pool: pg.Pool, hasher: PasswordHasher): Promi
       );
       for (const name of a.enrolled) {
         const child = childIds.get(name)!;
-        const age = ageAt({ id: child.id, firstName: name, birthDate: child.birthDate }, a.startsAt);
+        const age = ageAt(child, a.startsAt);
         await client.query(
           `INSERT INTO enrollments (activity_id, child_id, age, enrolled_by, enrolled_at)
            VALUES ($1, $2, $3, $4, now())`,
