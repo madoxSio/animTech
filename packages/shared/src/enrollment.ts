@@ -17,6 +17,7 @@ export interface ActivityRoster {
 export interface ChildOption {
   id: string;
   firstName: string;
+  lastName: string;
   age: number;
 }
 

@@ -111,15 +111,16 @@ Les fenêtres d'un même navigateur partagent leurs cookies, donc la même sessi
 
 ### Scénarios de démo prévus dans les fixtures
 
-| Activité                | À faire                                                    | Résultat attendu                                                                                                                                                                                                                                   |
-| ----------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Piscine                 | inscrire Aya                                               | accepté, vu en direct par le salon                                                                                                                                                                                                                 |
-| Piscine                 | inscrire Lina                                              | refus : déjà inscrite sur l'accrobranche au même moment                                                                                                                                                                                            |
-| Atelier cuisine         | inscrire un jeune (1 place restante), à deux en même temps | un seul accepté, l'autre reçoit « Complet »                                                                                                                                                                                                        |
-| Éveil musical (3-5 ans) | inscrire Ismaël                                            | refus : taux d'encadrement dépassé (1 animateur pour 8 moins de 6 ans)                                                                                                                                                                             |
-| Sortie cinéma           | —                                                          | inscriptions closes, pas de formulaire Planning : Karim a un planning en attente pour la semaine suivante. Connecte-toi en direction, ouvre **Planning > À valider**, valide-le : il apparaît en direct dans le planning de la semaine des autres. |
+| Activité                | À faire                                                    | Résultat attendu                                                       |
+| ----------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Piscine                 | inscrire Aya                                               | accepté, vu en direct par le salon                                     |
+| Piscine                 | inscrire Lina                                              | refus : déjà inscrite sur l'accrobranche au même moment                |
+| Atelier cuisine         | inscrire un jeune (1 place restante), à deux en même temps | un seul accepté, l'autre reçoit « Complet »                            |
+| Éveil musical (3-5 ans) | inscrire Ismaël                                            | refus : taux d'encadrement dépassé (1 animateur pour 8 moins de 6 ans) |
+| Infirmerie (menu)       | Léa note un soin avec un signe d'alerte                    | la direction est notifiée, « À prévenir » reste rouge jusqu'à l'appel  |
+| Sortie cinéma           | —                                                          | inscriptions closes, pas de formulaire                                 |
 
-          |
+Planning : Karim a un planning en attente pour la semaine suivante. Connecte-toi en direction, ouvre **Planning > À valider**, valide-le : il apparaît en direct dans le planning de la semaine des autres.
 
 ### Bonus à montrer
 

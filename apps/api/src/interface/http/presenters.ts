@@ -4,18 +4,23 @@ import type {
   AuthoredPlanView,
   AuthUser,
   ChildOption,
+  CareRecordItem,
   DashboardSnapshot,
+  InfirmarySnapshot,
   NewsItem,
   NotificationItem,
   SharedPlanningView,
   TeamPlanView,
+  StaffRef,
 } from '@animtech/shared';
 import type { Dashboard } from '../../application/use-cases/get-dashboard.js';
 import type { SharedPlanning } from '../../application/use-cases/get-shared-planning.js';
 import type { TeamPlan } from '../../application/use-cases/get-team-plans.js';
 import type { AuthoredPlan } from '../../application/use-cases/list-plans-to-review.js';
+import type { Infirmary } from '../../application/use-cases/get-infirmary.js';
 import type { Activity } from '../../domain/activity/activity.js';
 import { type Child, ageAt } from '../../domain/child/child.js';
+import { type CareRecord, pendingCalls } from '../../domain/infirmary/care-record.js';
 import type { News } from '../../domain/news/news.js';
 import type { Notification } from '../../domain/notification/notification.js';
 import type { ActivityPlan } from '../../domain/planning/activity-plan.js';
@@ -42,6 +47,7 @@ export const toActivitySummary = (a: Activity): ActivitySummary => ({
 export const toChildOption = (c: Child, today: Date): ChildOption => ({
   id: c.id,
   firstName: c.firstName,
+  lastName: c.lastName,
   age: ageAt(c, today),
 });
 
@@ -96,3 +102,30 @@ export const toTeamPlanView = ({ author, plan }: TeamPlan): TeamPlanView => ({
   author: { id: author.id, displayName: author.displayName },
   plan: plan && toAuthoredPlanView({ plan, author }),
 });
+
+const toCareRecordItem = (r: CareRecord, staff: (id: string) => StaffRef): CareRecordItem => ({
+  id: r.id,
+  childId: r.childId,
+  occurredAt: r.occurredAt.toISOString(),
+  recordedBy: staff(r.recordedBy),
+  circumstances: r.circumstances,
+  care: r.care,
+  medication: r.medication,
+  alert: r.alert,
+  followUps: r.followUps.map((f) => ({
+    id: f.id,
+    kind: f.kind,
+    text: f.text,
+    author: staff(f.authorId),
+    createdAt: f.createdAt.toISOString(),
+  })),
+  pendingCalls: pendingCalls(r),
+});
+
+export const toInfirmarySnapshot = (i: Infirmary): InfirmarySnapshot => {
+  const byId = new Map(
+    i.staff.map((u): [string, StaffRef] => [u.id, { id: u.id, displayName: u.displayName }]),
+  );
+  const staff = (id: string) => byId.get(id) ?? { id, displayName: 'Inconnu' };
+  return { info: i.info, records: i.records.map((r) => toCareRecordItem(r, staff)) };
+};

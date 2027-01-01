@@ -83,3 +83,4 @@ Pour comprendre les couches pas à pas : [La clean architecture, de A à Z](clea
 8. [Interface : shadcn/ui, thème clair et sombre, coque façon messagerie](etapes/08-interface.md)
 9. [Déploiement : Azure, GHCR, HTTPS, photos sur S3](etapes/09-deploiement.md)
 10. [Planning d'activités, navigation et filtres](etapes/10-planning.md)
+11. [Infirmerie : carnet des soins et fiches réflexes](etapes/11-infirmerie.md)

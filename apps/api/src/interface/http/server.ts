@@ -8,6 +8,7 @@ import type { ListChildren } from '../../application/use-cases/list-children.js'
 import type { ListActivities } from '../../application/use-cases/list-activities.js';
 import type { Login } from '../../application/use-cases/login.js';
 import { activityRoutes } from './routes/activity.routes.js';
+import { infirmaryRoutes, type InfirmaryRoutesDeps } from './routes/infirmary.routes.js';
 import { eventsRoutes, type EventsRoutesDeps } from '../sse/events.routes.js';
 import type { PublishNews } from '../../application/use-cases/publish-news.js';
 import type { MarkNotificationsRead } from '../../application/use-cases/mark-notifications-read.js';
@@ -20,7 +21,7 @@ import { authRoutes } from './routes/auth.routes.js';
 import { type PlanningRoutesDeps, planningRoutes } from './routes/planning.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
 
-export interface HttpDeps extends EventsRoutesDeps, PlanningRoutesDeps {
+export interface HttpDeps extends EventsRoutesDeps, PlanningRoutesDeps, InfirmaryRoutesDeps {
   logLevel: string;
   cookieSecure: boolean;
   sessionTtlSeconds: number;
@@ -52,6 +53,7 @@ export function buildHttpServer(deps: HttpDeps): FastifyInstance {
       api.register(notificationRoutes(deps));
       api.register(planningRoutes(deps));
       api.register(dashboardRoutes(deps));
+      api.register(infirmaryRoutes(deps));
       api.register(eventsRoutes(deps));
     },
     { prefix: '/api' },

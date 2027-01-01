@@ -20,31 +20,35 @@ const YEAR = 365.25 * DAY;
 const bornYearsAgo = (years: number, extraDays: number) =>
   new Date(Date.now() - years * YEAR - extraDays * DAY).toISOString().slice(0, 10);
 
-export const children: { firstName: string; birthDate: string }[] = (
+export const children: { firstName: string; lastName: string; birthDate: string }[] = (
   [
-    ['Lina', 10, 120],
-    ['Noah', 11, 60],
-    ['Aya', 9, 200],
-    ['Adam', 12, 30],
-    ['Jade', 10, 300],
-    ['Rayan', 13, 90],
-    ['Inaya', 8, 150],
-    ['Yanis', 11, 250],
-    ['Sofia', 9, 40],
-    ['Ilyes', 12, 180],
-    ['Maëlys', 10, 10],
-    ['Sacha', 13, 220],
-    ['Nour', 4, 100],
-    ['Tom', 4, 200],
-    ['Lou', 3, 150],
-    ['Mia', 4, 30],
-    ['Léo', 5, 60],
-    ['Zoé', 3, 280],
-    ['Eden', 5, 120],
-    ['Lyam', 4, 310],
-    ['Ismaël', 5, 20],
+    ['Lina', 'Benali', 10, 120],
+    ['Noah', 'Martin', 11, 60],
+    ['Aya', 'Diallo', 9, 200],
+    ['Adam', 'Cherif', 12, 30],
+    ['Jade', 'Moreau', 10, 300],
+    ['Rayan', 'Haddad', 13, 90],
+    ['Inaya', 'Traoré', 8, 150],
+    ['Yanis', 'Belkacem', 11, 250],
+    ['Sofia', 'Ferreira', 9, 40],
+    ['Ilyes', 'Mansouri', 12, 180],
+    ['Maëlys', 'Petit', 10, 10],
+    ['Sacha', 'Lambert', 13, 220],
+    ['Nour', 'Saïdi', 4, 100],
+    ['Tom', 'Girard', 4, 200],
+    ['Lou', 'Fontaine', 3, 150],
+    ['Mia', 'Rodrigues', 4, 30],
+    ['Léo', 'Dubois', 5, 60],
+    ['Zoé', 'Mercier', 3, 280],
+    ['Eden', 'Cohen', 5, 120],
+    ['Lyam', 'Koné', 4, 310],
+    ['Ismaël', 'Sissoko', 5, 20],
   ] as const
-).map(([firstName, years, extraDays]) => ({ firstName, birthDate: bornYearsAgo(years, extraDays) }));
+).map(([firstName, lastName, years, extraDays]) => ({
+  firstName,
+  lastName,
+  birthDate: bornYearsAgo(years, extraDays),
+}));
 
 function at(daysFromNow: number, hour: number): Date {
   const d = new Date(Date.now() + daysFromNow * DAY);
@@ -194,3 +198,43 @@ export const plans = (): PlanFixture[] => {
     },
   ];
 };
+
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
+
+export const infirmaryInfo = {
+  structureName: 'Accueil de loisirs Les Tilleuls (fictif)',
+  manager: 'Samia',
+  deputy: 'Léa',
+  careTeam: 'Toute l’équipe',
+  kitLocation: 'Salle d’activités, placard du haut',
+};
+
+export const careRecords = () => [
+  {
+    child: 'Jade',
+    author: 'Karim',
+    occurredAt: hoursAgo(2),
+    circumstances: 'Chute en courant dans la cour, coup au front.',
+    care: 'Poche de froid 10 minutes, enfant gardée au calme sous surveillance.',
+    alert: true,
+    followUps: [{ author: 'Karim', kind: 'samu_called', text: 'Avis médical : surveillance sur place.' }],
+  },
+  {
+    child: 'Noah',
+    author: 'Léa',
+    occurredAt: hoursAgo(5),
+    circumstances: 'Genou éraflé pendant le match.',
+    care: 'Lavage à l’eau et au savon, pansement.',
+    alert: false,
+    followUps: [],
+  },
+  {
+    child: 'Sofia',
+    author: 'Léa',
+    occurredAt: hoursAgo(24 * 6),
+    circumstances: 'Saignement de nez spontané pendant le goûter.',
+    care: 'Assise, tête penchée en avant, narines pincées 10 minutes. Arrêt du saignement.',
+    alert: false,
+    followUps: [{ author: 'Léa', kind: 'family_informed', text: 'Dit à la famille au départ du soir.' }],
+  },
+];

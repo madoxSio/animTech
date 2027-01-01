@@ -1,6 +1,7 @@
 export interface Child {
   readonly id: string;
   readonly firstName: string;
+  readonly lastName: string;
   readonly birthDate: Date;
 }
 

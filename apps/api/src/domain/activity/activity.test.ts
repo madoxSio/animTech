@@ -9,6 +9,7 @@ const now = new Date('2027-03-01T10:00:00Z');
 const child = (id: string, birth = '2016-05-10'): Child => ({
   id,
   firstName: id,
+  lastName: 'Test',
   birthDate: new Date(birth),
 });
 
