@@ -3,6 +3,7 @@
 set -euo pipefail
 
 DOMAIN="$(printf '%s' "${1:?usage : ./init-server.sh <domaine>}" | tr '[:upper:]' '[:lower:]')"
+DOMAIN="${DOMAIN%.}"
 
 if ! command -v docker >/dev/null; then
   curl -fsSL https://get.docker.com | sudo sh

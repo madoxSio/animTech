@@ -96,4 +96,6 @@ jobs:
       - name: Le site répond en HTTPS
         env:
           DOMAIN: ${{ vars.DOMAIN }}
-        run: curl --fail --retry 10 --retry-delay 6 --retry-all-errors "https://${DOMAIN,,}/api/health"
+        run: |
+          DOMAIN="${DOMAIN,,}"
+          curl --fail --retry 10 --retry-delay 6 --retry-all-errors "https://${DOMAIN%.}/api/health"
