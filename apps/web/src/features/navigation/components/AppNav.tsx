@@ -1,7 +1,7 @@
 'use client';
 
 import type { AuthUser } from '@animtech/shared';
-import { CalendarDays, LayoutDashboard, Megaphone, MessageCircle } from 'lucide-react';
+import { CalendarDays, CalendarRange, LayoutDashboard, Megaphone, MessageCircle } from 'lucide-react';
 import { BottomNav, type NavSection, SideNav } from '@/components/layout/MainNav';
 import { useDirectMessages } from '@/features/messages/context/direct-messages-context';
 
@@ -12,7 +12,24 @@ export function AppNav({ user }: { user: AuthUser }) {
   const sections: NavSection[] = [
     {
       label: 'Animation',
-      items: [{ href: '/activities', label: 'Activités', icon: CalendarDays, primary: true }],
+      items: [
+        { href: '/activities', label: 'Activités', icon: CalendarDays, primary: true },
+        {
+          href: '/planning',
+          label: 'Planning',
+          icon: CalendarRange,
+          primary: true,
+          views: [
+            { href: '/planning', label: 'Semaine' },
+            ...(isDirection
+              ? [
+                  { href: '/planning/team', label: 'Par animateur' },
+                  { href: '/planning/review', label: 'À valider' },
+                ]
+              : [{ href: '/planning/mine', label: 'Mon planning' }]),
+          ],
+        },
+      ],
     },
     {
       label: 'Jeunes',
