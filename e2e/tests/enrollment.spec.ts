@@ -4,6 +4,7 @@ import {
   chooseChild,
   confirmation,
   enroll,
+  enrollButton,
   enrolled,
   joinRoom,
   panel,
@@ -62,10 +63,7 @@ test('deux animateurs visent la dernière place : un seul l’obtient', async ({
 
   await chooseChild(lea, 'Noah');
   await chooseChild(karim, 'Adam');
-  await Promise.all([
-    lea.getByRole('button', { name: 'Inscrire', exact: true }).click(),
-    karim.getByRole('button', { name: 'Inscrire', exact: true }).click(),
-  ]);
+  await Promise.all([enrollButton(lea, 'Noah').click(), enrollButton(karim, 'Adam').click()]);
 
   const outcomes = await Promise.all(
     [lea, karim].map(async (page) => {
@@ -80,4 +78,37 @@ test('deux animateurs visent la dernière place : un seul l’obtient', async ({
   await expect(places(karim)).toContainText('0 place(s) sur 6');
 
   await unenroll(winner, winner === lea ? 'Noah' : 'Adam');
+});
+
+test('la recherche ignore les accents, annonce les conflits et filtre les jeunes disponibles', async ({
+  openAs,
+}) => {
+  const lea = await openAs(ACCOUNTS.lea);
+  await joinRoom(lea, 'Piscine');
+  const results = lea.getByRole('list', { name: 'Résultats de la recherche' });
+  const search = lea.getByLabel('Jeune à inscrire');
+
+  await search.fill('petit maelys');
+  await expect(results.getByRole('listitem')).toHaveCount(1);
+  await expect(results).toContainText('Maëlys Petit');
+
+  await search.fill('benali');
+  await expect(results).toContainText('Déjà sur « Sortie accrobranche »');
+  await lea.getByRole('button', { name: 'Disponibles' }).click();
+  await expect(results).toContainText('Aucun jeune ne correspond.');
+
+  await search.fill('');
+  await lea.getByRole('button', { name: 'Moins de 6 ans' }).click();
+  await expect(results).toContainText('Ismaël Sissoko');
+  await expect(results).not.toContainText('Aya Diallo');
+});
+
+test('la touche Entrée inscrit le seul jeune trouvé', async ({ openAs }) => {
+  const lea = await openAs(ACCOUNTS.lea);
+  await joinRoom(lea, 'Piscine');
+  await lea.getByLabel('Jeune à inscrire').fill('diallo');
+  await lea.getByLabel('Jeune à inscrire').press('Enter');
+  await expect(enrolled(lea)).toContainText('Aya Diallo');
+  await expect(lea.getByLabel('Jeune à inscrire')).toHaveValue('');
+  await unenroll(lea, 'Aya');
 });

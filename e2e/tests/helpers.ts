@@ -51,17 +51,23 @@ export const panel = (page: Page) => page.getByLabel('Inscriptions');
 export const refusal = (page: Page) => panel(page).getByRole('alert');
 export const confirmation = (page: Page) => panel(page).getByRole('status');
 
+export const enrollButton = (page: Page, firstName: string) =>
+  page.getByRole('button', { name: new RegExp(`^Inscrire ${firstName} `) });
+
 export async function chooseChild(page: Page, firstName: string): Promise<void> {
-  const select = page.getByLabel('Jeune à inscrire');
-  const value = await select
-    .locator('option', { hasText: new RegExp(`^${firstName} \\(`) })
-    .getAttribute('value');
-  await select.selectOption(value!);
+  await page.getByLabel('Jeune à inscrire').fill(firstName);
+  await expect(enrollButton(page, firstName)).toBeVisible();
 }
 
 export async function enroll(page: Page, firstName: string): Promise<void> {
   await chooseChild(page, firstName);
-  await page.getByRole('button', { name: 'Inscrire', exact: true }).click();
+  await enrollButton(page, firstName).click();
+}
+
+export async function openFromMenu(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('link', { name, exact: true }).click();
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 }
 
 export async function unenroll(page: Page, firstName: string): Promise<void> {
