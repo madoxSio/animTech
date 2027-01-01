@@ -2,7 +2,8 @@
 # À lancer une seule fois sur la VM : ./init-server.sh animtech.duckdns.org
 set -euo pipefail
 
-DOMAIN="${1:?usage : ./init-server.sh <domaine>}"
+DOMAIN="$(printf '%s' "${1:?usage : ./init-server.sh <domaine>}" | tr '[:upper:]' '[:lower:]')"
+DOMAIN="${DOMAIN%.}"
 
 if ! command -v docker >/dev/null; then
   curl -fsSL https://get.docker.com | sudo sh
