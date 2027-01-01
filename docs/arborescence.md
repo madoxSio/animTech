@@ -142,6 +142,7 @@ apps/api/
     │   │   ├── s3-image-storage.ts      ImageStorage sur un service S3 (SeaweedFS en local et sur la VM, AWS S3… plus tard)
     │   │   ├── pg-image-storage.ts      ImageStorage dans Postgres (dev sans Docker)
     │   │   └── create-image-storage.ts  choisit l'adapter selon IMAGE_STORAGE
+    │   ├── demo/                        données de démo ajoutées une fois en production (DEMO_DATA)
     │   └── fixtures/
     │       ├── data.ts                  comptes de test, 21 jeunes fictifs (par âge), 5 activités, un cas par refus
     │       └── load-fixtures.ts         vide la base et insère les fixtures
