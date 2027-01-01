@@ -1,3 +1,4 @@
+import { type ChildRecord, EMPTY_RECORD } from '../../domain/child/child-record.js';
 import type { Role } from '../../domain/user/user.js';
 
 export const TEST_PASSWORDS = {
@@ -47,6 +48,44 @@ export const children: { firstName: string; lastName: string; birthDate: string 
   lastName,
   birthDate: bornYearsAgo(years, extraDays),
 }));
+
+const guardian = (firstName: string, lastName: string, mobilePhone: string) => ({
+  firstName,
+  lastName,
+  mobilePhone,
+  homePhone: '',
+  email: `${firstName.toLowerCase()}@exemple.test`,
+  address: '1 rue des Exemples',
+  postalCode: '93600',
+  city: 'Aulnay-sous-Bois',
+});
+
+export const childRecords: Record<string, ChildRecord> = {
+  Lina: {
+    ...EMPTY_RECORD,
+    sex: 'F',
+    school: 'École fictive',
+    schoolClass: 'CM2',
+    guardians: [guardian('Nadia', 'Benali', '06 00 00 00 01')],
+    pickupPersons: [
+      { lastName: 'Benali', firstName: 'Omar', phone: '06 00 00 00 02', relationship: 'Grand-père' },
+    ],
+    health: {
+      ...EMPTY_RECORD.health,
+      allergies: 'Arachides',
+      instructions: 'Trousse d’urgence dans le sac, appeler le 15 en cas de réaction.',
+      hasCarePlan: true,
+    },
+    permissions: { leavesAlone: false, photos: true, emergencyCare: true },
+  },
+  Noah: {
+    ...EMPTY_RECORD,
+    sex: 'M',
+    guardians: [guardian('Claire', 'Martin', '06 00 00 00 03')],
+    health: { ...EMPTY_RECORD.health, allergies: 'Aucune', diet: 'Sans viande' },
+    permissions: { leavesAlone: true, photos: false, emergencyCare: true },
+  },
+};
 
 function at(daysFromNow: number, hour: number): Date {
   const d = new Date(Date.now() + daysFromNow * DAY);
