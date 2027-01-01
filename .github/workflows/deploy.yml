@@ -94,4 +94,6 @@ jobs:
           "
           ssh -i ~/.ssh/id_deploy "$TARGET" "docker logout ghcr.io"
       - name: Le site répond en HTTPS
-        run: curl --fail --retry 10 --retry-delay 6 --retry-all-errors "https://${{ vars.DOMAIN }}/api/health"
+        env:
+          DOMAIN: ${{ vars.DOMAIN }}
+        run: curl --fail --retry 10 --retry-delay 6 --retry-all-errors "https://${DOMAIN,,}/api/health"
