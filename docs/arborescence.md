@@ -28,6 +28,8 @@ apps/api/
     │   │   └── image.ts                 inspectImage() : format reconnu par les premiers octets (PNG, JPEG, WebP, GIF), 1 Mo max
     │   ├── direct/direct-message.ts     createDirectMessage() : pas à soi-même, ni vide, ni trop long
     │   ├── child/child.ts               type Child + ageAt(enfant, date)
+    │   ├── child/child-record.ts        fiche : validation, pièces manquantes, version allégée
+    │   ├── child/child-document.ts      pièce jointe : type réel du fichier, taille
     │   ├── moderation/room-ban.ts       decideKick() : direction seulement, pas soi-même, pas la direction
     │   ├── news/news.ts                 createNews() : titre et texte obligatoires, longueurs max
     │   ├── notification/notification.ts createNotification() : non lue, texte raccourci si trop long
@@ -66,7 +68,12 @@ apps/api/
     │       ├── leave-room.ts            sortir d'un salon, renvoie les membres restants
     │       ├── enroll-child.ts          inscrire un jeune : dans le salon ? jeune connu ? règles, sous verrou
     │       ├── unenroll-child.ts        désinscrire un jeune, sous verrou
-    │       ├── list-children.ts         liste des jeunes (menu « Jeune à inscrire »)
+    │       ├── list-children.ts         liste des jeunes (noms affichés dans un salon)
+    │       ├── list-candidates.ts       chaque jeune + le refus que donnerait le serveur pour cette activité
+    │       ├── list-child-files.ts      page « Jeunes » : ce qui manque au dossier, activités à venir
+    │       ├── get-child-file.ts        fiche + planning, allégée pour un animateur
+    │       ├── save-child.ts            créer ou modifier une fiche (direction)
+    │       ├── child-documents.ts       ajouter, lire, supprimer une pièce jointe (direction)
     │       ├── publish-news.ts          direction seulement : enregistre, notifie tout le monde, publie sur le bus
     │       ├── list-news.ts             20 dernières actus
     │       ├── get-notifications.ts     20 dernières notifications + nombre de non lues
