@@ -48,6 +48,7 @@ Vérifier l'API directement : `curl http://localhost:8080/api/health`.
 | `SESSION_TTL_SECONDS`    | Durée de validité d'une session                                                                     | `28800` (8 h)                                          |
 | `COOKIE_SECURE`          | Cookie de session envoyé seulement en HTTPS (`true` en production)                                  | `false`                                                |
 | `SEED_ON_START`          | Charge les fixtures au démarrage si la base est vide                                                | `true`                                                 |
+| `DEMO_DATA`              | Ajoute une fois les données de démo fournies, sans toucher à l'existant (`true` en production)      | `false`                                                |
 | `IMAGE_STORAGE`          | Où ranger les photos : `s3` (Docker et production) ou `postgres` (API lancée hors Docker)           | `postgres` (`s3` dans Docker)                          |
 | `S3_ENDPOINT`            | Adresse du service S3 (dans Docker : `http://storage:8333`)                                         | `http://localhost:8333`                                |
 | `S3_BUCKET`              | Bucket des photos, créé au démarrage s'il n'existe pas                                              | `animtech-images`                                      |
@@ -100,6 +101,10 @@ Hors Docker : `npm run seed -w @animtech/api`.
 | user (animateur)  | `ines@animtech.test`      | `Animateur123!` |
 
 Toutes les données sont fictives : aucun prénom, date de naissance ou donnée de santé réelle.
+
+### Jeu de données de démo
+
+Avec `DEMO_DATA=true`, l'API ajoute au démarrage un centre complet : 6 animateurs, 45 jeunes, 28 plannings, 17 activités de plus, 20 passages à l'infirmerie, messages et notifications. C'est fait **une seule fois** et rien n'est modifié ni supprimé. Détails : [docs/etapes/13-donnees-demo.md](docs/etapes/13-donnees-demo.md).
 
 ### Ouvrir deux comptes en même temps
 

@@ -21,6 +21,7 @@ const EnvSchema = z
     S3_BUCKET: z.string().default('animtech-images'),
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
+    DEMO_DATA: booleanString,
     SEED_ON_START: z
       .enum(['true', 'false'])
       .default('true')
