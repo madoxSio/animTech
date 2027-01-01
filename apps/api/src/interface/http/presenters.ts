@@ -1,16 +1,24 @@
 import type {
+  ActivityPlanView,
   ActivitySummary,
+  AuthoredPlanView,
   AuthUser,
   ChildOption,
   DashboardSnapshot,
   NewsItem,
   NotificationItem,
+  SharedPlanningView,
+  TeamPlanView,
 } from '@animtech/shared';
 import type { Dashboard } from '../../application/use-cases/get-dashboard.js';
+import type { SharedPlanning } from '../../application/use-cases/get-shared-planning.js';
+import type { TeamPlan } from '../../application/use-cases/get-team-plans.js';
+import type { AuthoredPlan } from '../../application/use-cases/list-plans-to-review.js';
 import type { Activity } from '../../domain/activity/activity.js';
 import { type Child, ageAt } from '../../domain/child/child.js';
 import type { News } from '../../domain/news/news.js';
 import type { Notification } from '../../domain/notification/notification.js';
+import type { ActivityPlan } from '../../domain/planning/activity-plan.js';
 import type { User } from '../../domain/user/user.js';
 
 export const toAuthUser = (u: User): AuthUser => ({
@@ -61,4 +69,30 @@ export const toDashboardSnapshot = (d: Dashboard): DashboardSnapshot => ({
     present: r.present,
     messagesToday: r.messagesToday,
   })),
+});
+
+export const toActivityPlanView = (p: ActivityPlan): ActivityPlanView => ({
+  id: p.id,
+  weekStart: p.weekStart,
+  status: p.status,
+  items: [...p.items],
+  reviewComment: p.reviewComment,
+  submittedAt: p.submittedAt?.toISOString() ?? null,
+  version: p.version,
+});
+
+export const toAuthoredPlanView = ({ plan, author }: AuthoredPlan): AuthoredPlanView => ({
+  ...toActivityPlanView(plan),
+  author: { id: author.id, displayName: author.displayName },
+});
+
+export const toSharedPlanningView = (s: SharedPlanning): SharedPlanningView => ({
+  weekStart: s.weekStart,
+  plans: s.plans.map(toAuthoredPlanView),
+  activities: s.activities.map(toActivitySummary),
+});
+
+export const toTeamPlanView = ({ author, plan }: TeamPlan): TeamPlanView => ({
+  author: { id: author.id, displayName: author.displayName },
+  plan: plan && toAuthoredPlanView({ plan, author }),
 });

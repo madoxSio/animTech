@@ -17,9 +17,10 @@ import { messageRoutes } from './routes/message.routes.js';
 import { newsRoutes } from './routes/news.routes.js';
 import { notificationRoutes } from './routes/notification.routes.js';
 import { authRoutes } from './routes/auth.routes.js';
+import { type PlanningRoutesDeps, planningRoutes } from './routes/planning.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
 
-export interface HttpDeps extends EventsRoutesDeps {
+export interface HttpDeps extends EventsRoutesDeps, PlanningRoutesDeps {
   logLevel: string;
   cookieSecure: boolean;
   sessionTtlSeconds: number;
@@ -49,6 +50,7 @@ export function buildHttpServer(deps: HttpDeps): FastifyInstance {
       api.register(messageRoutes(deps));
       api.register(newsRoutes(deps));
       api.register(notificationRoutes(deps));
+      api.register(planningRoutes(deps));
       api.register(dashboardRoutes(deps));
       api.register(eventsRoutes(deps));
     },

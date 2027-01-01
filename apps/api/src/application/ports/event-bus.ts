@@ -5,6 +5,7 @@ export type AppEvent =
   | { type: 'news.published'; news: News }
   | { type: 'notification.created'; notification: Notification }
   | { type: 'notifications.read'; userId: string }
+  | { type: 'planning.changed'; weekStart: string }
   | { type: 'dashboard.stale' };
 
 export interface EventBus {

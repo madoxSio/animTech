@@ -5,5 +5,6 @@ export * from './health.js';
 export * from './chat.js';
 export * from './direct.js';
 export * from './enrollment.js';
+export * from './planning.js';
 export * from './realtime.js';
 export * from './limits.js';
