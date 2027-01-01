@@ -33,7 +33,12 @@ function setup() {
   const useCase = new ReportRoomActivity(
     new InMemoryActivityRepository([piscine]),
     {
-      findById: async () => ({ id: 'c1', firstName: 'Aya', birthDate: new Date('2017-01-01') }),
+      findById: async () => ({
+        id: 'c1',
+        firstName: 'Aya',
+        lastName: 'Test',
+        birthDate: new Date('2017-01-01'),
+      }),
       list: async () => [],
     },
     followers,

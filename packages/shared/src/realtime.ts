@@ -15,7 +15,7 @@ export const PublishNewsRequestSchema = z.object({
 });
 export type PublishNewsRequest = z.infer<typeof PublishNewsRequestSchema>;
 
-export type NotificationKind = 'message' | 'enrollment' | 'news' | 'moderation';
+export type NotificationKind = 'message' | 'enrollment' | 'news' | 'moderation' | 'infirmary';
 
 export interface NotificationItem {
   id: string;
@@ -49,6 +49,7 @@ export interface ServerSentEvents {
   notification: NotificationItem;
   'notifications:read': Record<string, never>;
   dashboard: DashboardSnapshot;
+  'infirmary:changed': Record<string, never>;
 }
 
 export type ServerSentEventName = keyof ServerSentEvents;

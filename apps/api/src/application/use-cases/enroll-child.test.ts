@@ -10,7 +10,7 @@ import { EnrollChild } from './enroll-child.js';
 import { UnenrollChild } from './unenroll-child.js';
 
 const lea: User = { id: 'u1', email: 'lea@animtech.test', displayName: 'Léa', role: 'animateur' };
-const lina: Child = { id: 'c1', firstName: 'Lina', birthDate: new Date('2016-04-12') };
+const lina: Child = { id: 'c1', firstName: 'Lina', lastName: 'Test', birthDate: new Date('2016-04-12') };
 const now = new Date('2027-03-01T10:00:00Z');
 
 const activity = (id: string, start: string, end: string, capacity = 12) =>

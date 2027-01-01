@@ -12,3 +12,6 @@ const time = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digi
 
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
 export const formatTime = (iso: string) => time.format(new Date(iso));
+
+const day = new Intl.DateTimeFormat('sv-SE', { timeZone: TIME_ZONE });
+export const toDayKey = (iso: string) => day.format(new Date(iso));
