@@ -53,6 +53,7 @@ services:
       SESSION_TTL_SECONDS: 28800
       COOKIE_SECURE: 'true'
       SEED_ON_START: 'true'
+      DEMO_DATA: 'true'
       IMAGE_STORAGE: s3
       S3_ENDPOINT: http://storage:8333
       S3_BUCKET: animtech-images

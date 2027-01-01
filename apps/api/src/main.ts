@@ -49,6 +49,7 @@ import { WithdrawMyPlan } from './application/use-cases/withdraw-my-plan.js';
 import { UnbanFromRoom } from './application/use-cases/unban-from-room.js';
 import { UnenrollChild } from './application/use-cases/unenroll-child.js';
 import { loadEnv } from './config/env.js';
+import { loadDemoData } from './infrastructure/demo/load-demo.js';
 import { isDatabaseEmpty, loadFixtures } from './infrastructure/fixtures/load-fixtures.js';
 import { migrate } from './infrastructure/postgres/migrate.js';
 import { PgActivityPlanRepository } from './infrastructure/postgres/pg-activity-plan-repository.js';
@@ -170,6 +171,13 @@ async function main(): Promise<void> {
   });
   if (applied.length > 0) app.log.info({ applied }, 'migrations appliquées');
   if (seeded) app.log.info('base vide : fixtures chargées');
+  if (env.DEMO_DATA) {
+    const added = await loadDemoData(pool, hasher, clock()).catch((error: unknown) => {
+      app.log.error(error, 'données de démo non chargées, base inchangée');
+      return false;
+    });
+    if (added) app.log.info('données de démo ajoutées');
+  }
 
   const stopForwarding = forwardEventsToSse(bus, hub, getDashboard, onError);
 

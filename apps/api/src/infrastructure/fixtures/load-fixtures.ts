@@ -24,7 +24,7 @@ export async function loadFixtures(pool: pg.Pool, hasher: PasswordHasher): Promi
   try {
     await client.query('BEGIN');
     await client.query(
-      'TRUNCATE enrollments, activities, children, users, infirmary_info RESTART IDENTITY CASCADE',
+      'TRUNCATE enrollments, activities, children, users, infirmary_info, applied_datasets RESTART IDENTITY CASCADE',
     );
 
     const userIds: string[] = [];
